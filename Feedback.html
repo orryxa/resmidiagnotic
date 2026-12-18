@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reshmi Diagnostic Center · Feedback</title>
+<style>
+  /* ============================================================
+     THEME TOKENS
+     ============================================================ */
+  :root {
+    --bg: #0b0b10; --bg-2: #13131a; --bg-3: #1a1a23;
+    --surface: rgba(255,255,255,0.045);
+    --surface-2: rgba(255,255,255,0.08);
+    --surface-hover: rgba(255,255,255,0.06);
+    --border: rgba(255,255,255,0.10);
+    --border-strong: rgba(255,255,255,0.18);
+    --text: #f5f5f8; --text-2: #b9b9c6; --text-3: #7c7c8a;
+    --accent: #e50914; --accent-2: #ff1f2a;
+    --accent-glow: rgba(229,9,20,0.40);
+    --gold: #ffc107; --gold-2: #ffdb4d;
+    --gold-glow: rgba(255,193,7,0.35);
+    --gold-soft: rgba(255,193,7,0.14);
+    --green: #4ade80; --blue: #60a5fa; --red: #ff6b6b;
+    --shadow: 0 14px 44px rgba(0,0,0,0.55);
+    --shadow-sm: 0 4px 16px rgba(0,0,0,0.35);
+    --shadow-gold: 0 6px 22px rgba(255,193,7,0.28);
+    color-scheme: dark;
+  }
+  html[data-theme="light"] {
+    --bg: #f3f3f7; --bg-2: #ffffff; --bg-3: #ececf2;
+    --surface: rgba(0,0,0,0.035);
+    --surface-2: rgba(0,0,0,0.065);
+    --surface-hover: rgba(0,0,0,0.05);
+    --border: rgba(0,0,0,0.09);
+    --border-strong: rgba(0,0,0,0.16);
+    --text: #14141a; --text-2: #4c4c58; --text-3: #8a8a96;
+    --accent: #d4080f; --accent-2: #e50914;
+    --accent-glow: rgba(212,8,15,0.28);
+    --gold: #b8860b; --gold-2: #d4a017;
+    --gold-glow: rgba(184,134,11,0.28);
+    --gold-soft: rgba(184,134,11,0.14);
+    --green: #15803d; --blue: #1d4ed8; --red: #dc2626;
+    --shadow: 0 14px 44px rgba(0,0,0,0.14);
+    --shadow-sm: 0 4px 16px rgba(0,0,0,0.08);
+    --shadow-gold: 0 6px 22px rgba(184,134,11,0.22);
+    color-scheme: light;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; scrollbar-width:none; -ms-overflow-style:none; }
+  *::-webkit-scrollbar { width:0; height:0; display:none; background:transparent; }
+  html, body {
+    min-height:100%;
+    font-family:'Segoe UI', system-ui, -apple-system, sans-serif;
+    color:var(--text); background:var(--bg);
+    transition: background .35s, color .35s;
+    overflow-y:auto; overflow-x:hidden;
+  }
+  body { min-height:100vh; }
+
+  /* ============ TOPBAR ============ */
+  .topbar {
+    position:sticky; top:0; height:62px; padding:0 20px;
+    display:flex; align-items:center; gap:12px;
+    background:var(--bg-2); border-bottom:1px solid var(--border);
+    z-index:50; box-shadow:0 2px 12px rgba(0,0,0,.15);
+  }
+  .back-btn {
+    width:38px; height:38px; border:1px solid var(--border);
+    background:var(--surface); color:var(--text); border-radius:10px;
+    cursor:pointer; display:flex; align-items:center; justify-content:center;
+    transition: all .2s; flex-shrink:0;
+  }
+  .back-btn:hover { background:var(--surface-2); border-color:var(--border-strong); }
+  .back-btn:active { transform:scale(.92); }
+  .back-btn svg {
+    width:18px; height:18px; stroke:currentColor; fill:none;
+    stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round;
+  }
+  .topbar-title { font-size:1.05rem; font-weight:700; flex:1; letter-spacing:-.3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .topbar-title .accent {
+    background:linear-gradient(100deg, var(--gold), var(--gold-2));
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+    font-weight:800;
+  }
+  .topbar-title .gold-dot {
+    display:inline-block; width:7px; height:7px;
+    background:var(--gold); border-radius:50%;
+    margin:0 6px 2px 8px; box-shadow:0 0 10px var(--gold-glow);
+  }
+  .sync-badge {
+    display:inline-flex; align-items:center; gap:5px; padding:4px 9px;
+    border-radius:20px; font-size:.66rem; font-weight:700;
+    text-transform:uppercase; letter-spacing:.5px;
+    background:var(--surface); border:1px solid var(--border);
+    color:var(--text-3); white-space:nowrap; transition:all .3s;
+  }
+  .sync-badge .dot {
+    width:6px; height:6px; border-radius:50%; background:var(--green);
+    box-shadow:0 0 8px rgba(74,222,128,.7); animation:pulse 1.8s ease-in-out infinite;
+  }
+  .sync-badge.syncing .dot { background:var(--gold); box-shadow:0 0 8px var(--gold-glow); }
+  .sync-badge.error .dot { background:var(--red); box-shadow:0 0 8px rgba(255,107,107,.6); animation:none; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+  /* ============ PAGE ============ */
+  .page { max-width:1240px; margin:0 auto; padding:20px 18px 80px; }
+
+  /* ============ ACTION BAR ============ */
+  .action-bar {
+    display:flex; flex-wrap:wrap; gap:10px; align-items:center;
+    margin-bottom:16px;
+  }
+  .btn {
+    padding:11px 16px; border-radius:11px; font-size:.86rem; font-weight:600;
+    font-family:inherit; cursor:pointer; display:inline-flex; align-items:center; gap:8px;
+    transition: transform .15s, box-shadow .2s, background .2s, border-color .2s;
+    border:1.5px solid var(--border); background:var(--surface); color:var(--text);
+    white-space:nowrap;
+  }
+  .btn:hover { background:var(--surface-2); border-color:var(--border-strong); transform:translateY(-1px); }
+  .btn:active { transform:translateY(0) scale(.97); }
+  .btn svg {
+    width:16px; height:16px; stroke:currentColor; fill:none;
+    stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round;
+  }
+  .btn[disabled] { opacity:.55; cursor:not-allowed; transform:none; }
+  .btn.loading {
+    color:transparent !important; pointer-events:none; position:relative;
+  }
+  .btn.loading svg { opacity:0; }
+  .btn.loading::after {
+    content:''; position:absolute; top:50%; left:50%;
+    width:16px; height:16px; margin:-8px 0 0 -8px;
+    border:2.5px solid rgba(0,0,0,.25); border-top-color:var(--text);
+    border-radius:50%; animation:spin .7s linear infinite;
+  }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  .count-badge {
+    margin-left:auto;
+    padding:8px 14px; border-radius:10px;
+    background:var(--gold-soft); border:1.5px solid rgba(255,193,7,.4);
+    color:var(--gold); font-size:.78rem; font-weight:800;
+    letter-spacing:.3px; white-space:nowrap;
+  }
+
+  /* ============ SEARCH ============ */
+  .search-wrap { position:relative; margin-bottom:16px; }
+  .search-wrap input {
+    width:100%; padding:14px 44px 14px 48px; border-radius:12px;
+    border:1.5px solid var(--border); background:var(--bg-2); color:var(--text);
+    font-size:.95rem; font-family:inherit; outline:none;
+    transition: border-color .25s, box-shadow .25s;
+    box-shadow:var(--shadow-sm);
+  }
+  .search-wrap input::placeholder { color:var(--text-3); }
+  .search-wrap input:focus { border-color:var(--gold); box-shadow:0 0 0 4px var(--gold-glow), var(--shadow-sm); }
+  .search-icon {
+    position:absolute; left:16px; top:50%; transform:translateY(-50%);
+    width:20px; height:20px; stroke:var(--text-3); fill:none; stroke-width:2.5;
+    stroke-linecap:round; stroke-linejoin:round; pointer-events:none;
+  }
+  .search-clear {
+    position:absolute; right:10px; top:50%; transform:translateY(-50%);
+    width:28px; height:28px; border:none; background:transparent; color:var(--text-3);
+    border-radius:8px; cursor:pointer; display:none; align-items:center; justify-content:center;
+    transition: background .2s, color .2s;
+  }
+  .search-clear:hover { background:var(--surface-2); color:var(--gold); }
+  .search-clear svg { width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:3; stroke-linecap:round; }
+  .search-wrap.has-value .search-clear { display:flex; }
+
+  /* ============ TABLE ============ */
+  .table-wrap {
+    background:var(--bg-2); border:1px solid var(--border);
+    border-radius:14px; overflow:hidden; box-shadow:var(--shadow-sm);
+  }
+  table { width:100%; border-collapse:collapse; font-size:.9rem; }
+  thead { background:var(--bg-3); }
+  th {
+    padding:14px 16px; text-align:left; font-size:.72rem; font-weight:800;
+    text-transform:uppercase; letter-spacing:1.1px; color:var(--gold);
+    border-bottom:1px solid var(--border-strong); white-space:nowrap;
+  }
+  th.center, td.center { text-align:center; }
+  tbody tr { border-bottom:1px solid var(--border); transition:background .15s; }
+  tbody tr:last-child { border-bottom:none; }
+  tbody tr:hover { background:var(--surface-hover); }
+  td { padding:14px 16px; color:var(--text-2); vertical-align:middle; }
+  td.sr { font-weight:800; color:var(--gold); font-family:'Consolas','Monaco',monospace; width:72px; }
+  td.name { color:var(--text); font-weight:600; }
+  td.uid {
+    color:var(--gold); font-weight:700;
+    font-family:'Consolas','Monaco',monospace; letter-spacing:.6px;
+    white-space:nowrap;
+  }
+  td.feedback { color:var(--text-2); line-height:1.5; word-break:break-word; white-space:pre-wrap; }
+
+  .empty-state, .loading-state { padding:60px 20px; text-align:center; color:var(--text-3); }
+  .empty-state svg {
+    width:52px; height:52px; stroke:var(--text-3); fill:none; stroke-width:1.5;
+    margin-bottom:14px; opacity:.55;
+  }
+  .empty-state h3 { font-size:1rem; font-weight:700; margin-bottom:4px; color:var(--text-2); }
+  .empty-state p { font-size:.85rem; }
+  .loader {
+    width:38px; height:38px; border:3px solid var(--surface-2);
+    border-top-color:var(--gold); border-radius:50%;
+    animation:spin .8s linear infinite; margin:0 auto 14px;
+  }
+
+  /* ============ TOAST ============ */
+  .toast {
+    position:fixed; bottom:24px; left:50%;
+    transform:translateX(-50%) translateY(120px);
+    background:var(--bg-3); color:var(--text);
+    padding:13px 22px; border-radius:12px;
+    border:1px solid var(--border-strong);
+    box-shadow:var(--shadow); font-size:.86rem; font-weight:600;
+    z-index:9999; max-width:90vw; opacity:0;
+    transition: transform .35s cubic-bezier(.22,1,.36,1), opacity .3s;
+    pointer-events:none;
+  }
+  .toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+  .toast.success { border-color:rgba(74,222,128,.5); color:var(--green); }
+  .toast.error   { border-color:rgba(255,107,107,.5); color:var(--red); }
+
+  /* ============ MOBILE ============ */
+  @media (max-width: 768px) {
+    .topbar { padding:0 14px; height:58px; gap:8px; }
+    .topbar-title { font-size:.92rem; }
+    .sync-badge { font-size:.6rem; padding:3px 7px; }
+    .page { padding:16px 12px 70px; }
+    .action-bar { gap:8px; }
+    .btn { padding:10px 13px; font-size:.8rem; }
+    .count-badge { margin-left:0; width:100%; text-align:center; }
+
+    /* Card layout for table on mobile */
+    .table-wrap { background:transparent; border:none; box-shadow:none; border-radius:0; }
+    .table-wrap table, .table-wrap thead, .table-wrap tbody,
+    .table-wrap tr, .table-wrap th, .table-wrap td { display:block; }
+    .table-wrap thead { display:none; }
+    .table-wrap tbody tr {
+      background:var(--bg-2); border:1px solid var(--border);
+      border-left:3px solid var(--gold); border-radius:12px;
+      padding:14px; margin-bottom:10px;
+      display:grid;
+      grid-template-columns:auto 1fr;
+      grid-template-areas:
+        "sr uid"
+        "name name"
+        "feedback feedback";
+      gap:8px 12px; position:relative; box-shadow:var(--shadow-sm);
+    }
+    .table-wrap td { padding:0; display:flex; flex-direction:column; gap:2px; }
+    .table-wrap td::before {
+      content:attr(data-label); font-size:.6rem; font-weight:800;
+      text-transform:uppercase; letter-spacing:.8px; color:var(--gold); opacity:.85;
+    }
+    .table-wrap td.sr { grid-area:sr; width:auto; }
+    .table-wrap td.sr::before { content:'SR. NO'; }
+    .table-wrap td.uid { grid-area:uid; text-align:right; }
+    .table-wrap td.uid::before { content:'REPORT ID'; text-align:right; }
+    .table-wrap td.name {
+      grid-area:name; font-size:1rem; font-weight:700; padding:4px 0;
+      border-top:1px dashed var(--border); border-bottom:1px dashed var(--border);
+    }
+    .table-wrap td.name::before { content:'NAME'; padding-top:4px; }
+    .table-wrap td.feedback {
+      grid-area:feedback; font-size:.86rem; padding-top:2px;
+    }
+    .table-wrap td.feedback::before { content:'FEEDBACK'; }
+  }
+
+  @media (max-width: 380px) {
+    .btn { padding:9px 11px; font-size:.75rem; }
+    .topbar-title { font-size:.85rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ TOPBAR ============ -->
+<div class="topbar">
+  <button class="back-btn" onclick="location.href='Main.html'" aria-label="Back">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <div class="topbar-title">Patient<span class="accent">Feedback</span><span class="gold-dot"></span>Records</div>
+  <span class="sync-badge" id="syncBadge" title="Data sync status">
+    <span class="dot"></span>
+    <span id="syncText">Live</span>
+  </span>
+</div>
+
+<div class="page">
+
+  <!-- Action bar -->
+  <div class="action-bar">
+    <button class="btn" id="refreshBtn">
+      <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+      Refresh
+    </button>
+    <span class="count-badge" id="countBadge">— total</span>
+  </div>
+
+  <!-- Search -->
+  <div class="search-wrap" id="searchWrap">
+    <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="searchInput" placeholder="Search by name, Report Id or feedback…" autocomplete="off">
+    <button class="search-clear" id="searchClear" aria-label="Clear search">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrap">
+    <div id="tableContent">
+      <div class="loading-state">
+        <div class="loader"></div>
+        <p>Loading feedback…</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============ TOAST ============ -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   CONFIG
+   ============================================================ */
+const CONFIG = {
+  API_URL: 'https://script.google.com/macros/s/AKfycbzpL75gSWIv6RmOjK1ZVEtersbpemKpGpfzPFM9NG_deqXCmYBOunsAVJZoRiEHSnlM/exec',
+  SPREADSHEET_ID: '1u2YkqTdHG495UlRYmOn4RbpOUuS-oIJp5EUT2l_nX8Y',
+  FEEDBACK_SHEET: 'Feedback',
+  THEME_KEY: 'rdc_theme',
+  FEEDBACK_CACHE_KEY: 'rdc_feedback_cache_v1',
+  CACHE_TTL: 3 * 60 * 1000,
+  BACKGROUND_REFRESH_MS: 20000,
+};
+
+/* ============================================================
+   DOM
+   ============================================================ */
+const $ = (id) => document.getElementById(id);
+const tableContent = $('tableContent');
+const searchWrap = $('searchWrap');
+const searchInput = $('searchInput');
+const searchClear = $('searchClear');
+const syncBadge = $('syncBadge');
+const syncText = $('syncText');
+const countBadge = $('countBadge');
+const toastEl = $('toast');
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let feedbacks = [];
+let lastFetchHash = '';
+let bgTimer = null;
+
+/* ============================================================
+   THEME — synced from Main.html Setting (rdc_theme)
+   ============================================================ */
+function getSystemTheme() {
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+}
+function initTheme() {
+  let saved = null;
+  try { saved = localStorage.getItem(CONFIG.THEME_KEY); } catch (_) {}
+  applyTheme(saved === 'dark' || saved === 'light' ? saved : getSystemTheme());
+}
+initTheme();
+
+window.addEventListener('storage', (e) => {
+  if (e.key === CONFIG.THEME_KEY) {
+    const v = e.newValue;
+    applyTheme(v === 'dark' || v === 'light' ? v : getSystemTheme());
+  }
+});
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+  let saved = null;
+  try { saved = localStorage.getItem(CONFIG.THEME_KEY); } catch (_) {}
+  if (!saved) applyTheme(e.matches ? 'dark' : 'light');
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    let saved = null;
+    try { saved = localStorage.getItem(CONFIG.THEME_KEY); } catch (_) {}
+    applyTheme(saved === 'dark' || saved === 'light' ? saved : getSystemTheme());
+  }
+});
+
+/* ============================================================
+   TOAST / SYNC
+   ============================================================ */
+let toastTimer;
+function showToast(msg, type = 'success') {
+  clearTimeout(toastTimer);
+  toastEl.textContent = msg;
+  toastEl.className = 'toast show ' + type;
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3000);
+}
+function setSyncState(state, text) {
+  syncBadge.classList.remove('syncing', 'error');
+  if (state === 'syncing') syncBadge.classList.add('syncing');
+  else if (state === 'error') syncBadge.classList.add('error');
+  syncText.textContent = text;
+}
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function hashData(d) { try { return JSON.stringify(d); } catch (_) { return ''; } }
+
+/* ============================================================
+   CACHE
+   ============================================================ */
+function getCachedFeedback() {
+  try {
+    const raw = localStorage.getItem(CONFIG.FEEDBACK_CACHE_KEY);
+    if (!raw) return null;
+    const p = JSON.parse(raw);
+    if (!p.ts || !Array.isArray(p.data)) return null;
+    if (Date.now() - p.ts > CONFIG.CACHE_TTL) return null;
+    return p.data;
+  } catch (_) { return null; }
+}
+function setCachedFeedback(data) {
+  try { localStorage.setItem(CONFIG.FEEDBACK_CACHE_KEY, JSON.stringify({ ts: Date.now(), data })); } catch (_) {}
+}
+
+/* ============================================================
+   NORMALISE FEEDBACK
+   ============================================================ */
+function normalizeFeedback(rows) {
+  return rows.map((row, i) => {
+    const find = (names) => {
+      const key = Object.keys(row).find(k =>
+        names.some(n => k.toString().trim().toLowerCase().replace(/[\s._-]/g, '') === n.toLowerCase().replace(/[\s._-]/g, ''))
+      );
+      return key ? row[key] : '';
+    };
+    return {
+      rowIndex: i + 2,
+      sr: find(['Sr. No', 'Sr No', 'SrNo', 'S.No', 'Serial No']) || (i + 1),
+      name: String(find(['Name', 'Customer Name', 'Patient Name']) || '').trim(),
+      uniqueId: String(find(['Unique Id', 'UniqueId', 'Unique ID', 'UID', 'Report Id']) || '').trim(),
+      feedback: String(find(['FeedBack', 'Feedback', 'Feed Back', 'Note']) || '').trim()
+    };
+  });
+}
+
+/* ============================================================
+   FETCH FEEDBACK
+   ============================================================ */
+async function fetchFeedback(opts = {}) {
+  const { silent = false, force = false } = opts;
+
+  if (!force) {
+    const cached = getCachedFeedback();
+    if (cached) {
+      feedbacks = cached;
+      renderTable();
+      updateCountBadge();
+      return;
+    }
+  }
+
+  if (!silent) {
+    setSyncState('syncing', 'Syncing');
+    if (!feedbacks.length) {
+      tableContent.innerHTML = '<div class="loading-state"><div class="loader"></div><p>Loading feedback…</p></div>';
+    }
+  }
+
+  try {
+    const url = `${CONFIG.API_URL}?spreadsheetId=${encodeURIComponent(CONFIG.SPREADSHEET_ID)}&sheetName=${encodeURIComponent(CONFIG.FEEDBACK_SHEET)}&t=${Date.now()}`;
+    const res = await fetch(url, { cache: 'no-store' });
+    const json = await res.json();
+    if (json.status === 'success' && Array.isArray(json.data)) {
+      // Keep newest first
+      const normalized = normalizeFeedback(json.data).reverse();
+      const newHash = hashData(normalized);
+      const changed = newHash !== lastFetchHash;
+      feedbacks = normalized;
+      setCachedFeedback(feedbacks);
+      lastFetchHash = newHash;
+      if (changed || force) {
+        renderTable();
+        updateCountBadge();
+      }
+      setSyncState('ok', 'Live');
+    } else {
+      throw new Error(json.message || 'Bad response');
+    }
+  } catch (err) {
+    if (!silent) {
+      const cached = getCachedFeedback();
+      if (cached) {
+        feedbacks = cached;
+        renderTable();
+        updateCountBadge();
+        setSyncState('error', 'Offline');
+        showToast('Using cached data — server unreachable', 'error');
+      } else {
+        tableContent.innerHTML = `<div class="empty-state">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <h3>Could not load feedback</h3>
+          <p>${escapeHtml(err.message)}</p>
+        </div>`;
+        setSyncState('error', 'Error');
+      }
+    }
+  }
+}
+
+async function silentRefreshFeedback() {
+  try {
+    const url = `${CONFIG.API_URL}?spreadsheetId=${encodeURIComponent(CONFIG.SPREADSHEET_ID)}&sheetName=${encodeURIComponent(CONFIG.FEEDBACK_SHEET)}&t=${Date.now()}`;
+    const res = await fetch(url, { cache: 'no-store' });
+    const json = await res.json();
+    if (json.status === 'success' && Array.isArray(json.data)) {
+      const normalized = normalizeFeedback(json.data).reverse();
+      const newHash = hashData(normalized);
+      if (newHash !== lastFetchHash) {
+        feedbacks = normalized;
+        setCachedFeedback(feedbacks);
+        lastFetchHash = newHash;
+        renderTable();
+        updateCountBadge();
+        setSyncState('ok', 'Updated');
+        setTimeout(() => setSyncState('ok', 'Live'), 2000);
+      }
+    }
+  } catch (_) { /* silent */ }
+}
+
+/* ============================================================
+   RENDER TABLE
+   ============================================================ */
+function renderTable() {
+  const q = searchInput.value.trim().toLowerCase();
+  let list = feedbacks.slice();
+
+  if (q) {
+    list = list.filter(r =>
+      r.name.toLowerCase().includes(q) ||
+      r.uniqueId.toLowerCase().includes(q) ||
+      r.feedback.toLowerCase().includes(q) ||
+      String(r.sr).toLowerCase().includes(q)
+    );
+  }
+
+  if (!list.length) {
+    tableContent.innerHTML = `<div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+      <h3>${q ? 'No matching feedback' : 'No feedback yet'}</h3>
+      <p>${q ? 'Try a different search term' : 'Feedback submitted by patients will appear here'}</p>
+    </div>`;
+    return;
+  }
+
+  const rows = list.map(r => `
+    <tr data-row="${r.rowIndex}">
+      <td class="sr" data-label="Sr. No">${escapeHtml(r.sr)}</td>
+      <td class="uid" data-label="Report Id">${escapeHtml(r.uniqueId || '—')}</td>
+      <td class="name" data-label="Name">${escapeHtml(r.name || '—')}</td>
+      <td class="feedback" data-label="Feedback">${escapeHtml(r.feedback || '—')}</td>
+    </tr>
+  `).join('');
+
+  tableContent.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Sr. No</th>
+          <th>Unique Id</th>
+          <th>Name</th>
+          <th>FeedBack</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
+
+function updateCountBadge() {
+  const total = feedbacks.length;
+  const shown = searchInput.value.trim() ? ' (filtered)' : '';
+  countBadge.textContent = `${total}${shown} total`;
+}
+
+/* ============================================================
+   SEARCH
+   ============================================================ */
+let searchDebounce;
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.trim();
+  searchWrap.classList.toggle('has-value', q.length > 0);
+  clearTimeout(searchDebounce);
+  searchDebounce = setTimeout(() => {
+    renderTable();
+    updateCountBadge();
+  }, 200);
+});
+searchClear.addEventListener('click', () => {
+  searchInput.value = '';
+  searchWrap.classList.remove('has-value');
+  renderTable();
+  updateCountBadge();
+  searchInput.focus();
+});
+
+/* ============================================================
+   REFRESH BUTTON
+   ============================================================ */
+$('refreshBtn').addEventListener('click', async () => {
+  const btn = $('refreshBtn');
+  btn.classList.add('loading');
+  btn.disabled = true;
+  try {
+    localStorage.removeItem(CONFIG.FEEDBACK_CACHE_KEY);
+    await fetchFeedback({ force: true, silent: true });
+    renderTable();
+    updateCountBadge();
+    showToast('Feedback refreshed', 'success');
+  } catch (err) {
+    showToast('Refresh failed: ' + err.message, 'error');
+  } finally {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+  }
+});
+
+/* ============================================================
+   BACKGROUND AUTO REFRESH
+   ============================================================ */
+function startBackgroundRefresh() {
+  if (bgTimer) clearInterval(bgTimer);
+  bgTimer = setInterval(() => {
+    if (document.visibilityState === 'visible') silentRefreshFeedback();
+  }, CONFIG.BACKGROUND_REFRESH_MS);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') silentRefreshFeedback();
+});
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+(async function boot() {
+  setSyncState('syncing', 'Syncing');
+  await fetchFeedback();
+  startBackgroundRefresh();
+})();
+</script>
+</body>
+</html>

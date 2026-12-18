@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reshmi Diagnostic Center · Main</title>
+<style>
+  /* ============ THEME VARIABLES ============ */
+  :root {
+    --bg: #0d0d12;
+    --bg-2: #14141a;
+    --bg-3: #1c1c24;
+    --surface: rgba(255,255,255,0.04);
+    --surface-2: rgba(255,255,255,0.07);
+    --border: rgba(255,255,255,0.09);
+    --text: #ffffff;
+    --text-2: #b8b8c2;
+    --text-3: #7a7a85;
+    --accent: #e50914;
+    --accent-2: #f6121d;
+    --accent-glow: rgba(229,9,20,0.45);
+    --gold: #ffc107;
+    --gold-2: #ffdb4d;
+    --gold-glow: rgba(255,193,7,0.35);
+    --gold-soft: rgba(255,193,7,0.14);
+    --green: #4ade80;
+    --yellow: #fbbf24;
+    --blue: #60a5fa;
+    --purple: #a78bfa;
+    --shadow: 0 10px 40px rgba(0,0,0,0.5);
+    --shadow-sm: 0 4px 14px rgba(0,0,0,0.3);
+    --sidebar-min: 260px;
+    --sidebar-max: 380px;
+  }
+
+  html[data-theme="light"] {
+    --bg: #f4f4f7;
+    --bg-2: #ffffff;
+    --bg-3: #ececf1;
+    --surface: rgba(0,0,0,0.03);
+    --surface-2: rgba(0,0,0,0.06);
+    --border: rgba(0,0,0,0.08);
+    --text: #1a1a1f;
+    --text-2: #4a4a55;
+    --text-3: #8a8a95;
+    --gold: #b8860b;
+    --gold-2: #d4a017;
+    --gold-glow: rgba(184,134,11,0.28);
+    --gold-soft: rgba(184,134,11,0.14);
+    --shadow: 0 10px 40px rgba(0,0,0,0.12);
+    --shadow-sm: 0 4px 14px rgba(0,0,0,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    overflow: hidden;
+    transition: background 0.35s ease, color 0.35s ease;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  *::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+  /* ============ APP LAYOUT ============ */
+  .app {
+    display: flex;
+    height: 100vh;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ============ SIDEBAR (30%) ============ */
+  .sidebar {
+    width: 30%;
+    min-width: var(--sidebar-min);
+    max-width: var(--sidebar-max);
+    height: 100%;
+    background: linear-gradient(180deg, var(--bg-2) 0%, var(--bg) 100%);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 100;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .sidebar-header {
+    padding: 22px 20px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .logo-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .logo-img {
+    width: 38px; height: 38px; border-radius: 50%;
+    border: 2px solid var(--gold); background: var(--surface);
+    object-fit: contain; flex-shrink: 0;
+    box-shadow: 0 0 12px var(--gold-glow);
+  }
+  .logo {
+    font-size: 1.05rem; font-weight: 900; letter-spacing: -0.3px;
+    line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .logo .reshmi { color: var(--text); display: block; }
+  .logo .sub {
+    font-size: 0.62rem; font-weight: 700; color: var(--gold);
+    letter-spacing: 0.6px; text-transform: uppercase;
+  }
+
+  .sidebar-close-btn {
+    display: none; width: 34px; height: 34px;
+    border: none; background: var(--surface); color: var(--text);
+    border-radius: 8px; cursor: pointer;
+    align-items: center; justify-content: center; flex-shrink: 0;
+  }
+
+  .user-chip {
+    margin: 14px 16px 6px; padding: 10px 14px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; display: flex; align-items: center;
+    gap: 10px; flex-shrink: 0;
+  }
+  .user-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), #b8860b);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: #1a1a1f; font-size: 0.95rem;
+    flex-shrink: 0; box-shadow: 0 0 14px var(--gold-glow);
+  }
+  .user-info { min-width: 0; flex: 1; }
+  .user-info .name {
+    font-size: 0.88rem; font-weight: 600; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .user-info .role { font-size: 0.72rem; color: var(--text-3); }
+
+  .nav {
+    flex: 1; overflow-y: auto; padding: 8px 10px 16px;
+    scrollbar-width: none; -ms-overflow-style: none;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; border-radius: 10px; cursor: pointer;
+    color: var(--text-2); font-size: 0.9rem; font-weight: 500;
+    margin-bottom: 3px;
+    transition: background 0.2s, color 0.2s, transform 0.15s;
+    position: relative; user-select: none;
+  }
+  .nav-item:hover { background: var(--surface); color: var(--text); }
+  .nav-item:active { transform: scale(0.98); }
+  .nav-item.active {
+    background: linear-gradient(90deg, rgba(255,193,7,0.15), rgba(255,193,7,0.03));
+    color: var(--text);
+  }
+  .nav-item.active::before {
+    content: ''; position: absolute;
+    left: 0; top: 20%; bottom: 20%; width: 3px;
+    background: var(--gold); border-radius: 0 3px 3px 0;
+    box-shadow: 0 0 10px var(--gold-glow);
+  }
+
+  .nav-icon {
+    width: 20px; height: 20px; flex-shrink: 0;
+    stroke: currentColor; fill: none;
+    stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  }
+
+  .nav-item .chevron {
+    margin-left: auto; width: 14px; height: 14px;
+    transition: transform 0.3s;
+    stroke: currentColor; fill: none; stroke-width: 2.5;
+    stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0;
+  }
+  .nav-item.open .chevron { transform: rotate(180deg); }
+
+  .submenu {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.3s ease; padding-left: 8px;
+  }
+  .submenu.open { max-height: 500px; }
+  .submenu .sub-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px 10px 40px; font-size: 0.84rem;
+    color: var(--text-3); cursor: pointer; border-radius: 8px;
+    position: relative; transition: background 0.2s, color 0.2s;
+  }
+  .submenu .sub-item::before {
+    content: ''; position: absolute; left: 22px; top: 50%;
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--text-3); transform: translateY(-50%);
+    transition: background 0.2s, box-shadow 0.2s;
+  }
+  .submenu .sub-item:hover { background: var(--surface); color: var(--text); }
+  .submenu .sub-item:hover::before {
+    background: var(--gold); box-shadow: 0 0 8px var(--gold-glow);
+  }
+
+  .setting-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 14px; border-radius: 10px; font-size: 0.86rem;
+    color: var(--text-2); gap: 10px;
+  }
+  .setting-row .label { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .setting-row .label small { font-size: 0.68rem; color: var(--text-3); }
+  .setting-row.action { cursor: pointer; transition: background 0.2s, color 0.2s; }
+  .setting-row.action:hover { background: var(--surface); color: var(--text); }
+
+  .switch {
+    position: relative; width: 42px; height: 24px; border-radius: 24px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    cursor: pointer; transition: background 0.3s; flex-shrink: 0;
+  }
+  .switch::after {
+    content: ''; position: absolute; top: 2px; left: 2px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--text);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  }
+  .switch.on { background: var(--gold); border-color: var(--gold); }
+  .switch.on::after { transform: translateX(18px); background: #1a1a1f; }
+
+  .mini-btn {
+    padding: 7px 12px; border-radius: 8px;
+    border: 1.5px solid var(--border); background: var(--surface);
+    color: var(--text-2); font-size: 0.74rem; font-weight: 700;
+    font-family: inherit; cursor: pointer; transition: all 0.2s;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .mini-btn:hover { background: var(--surface-2); color: var(--text); }
+  .mini-btn.active {
+    background: var(--gold-soft); border-color: var(--gold); color: var(--gold);
+  }
+
+  .sidebar-footer {
+    padding: 12px 16px 16px; border-top: 1px solid var(--border);
+    flex-shrink: 0; font-size: 0.7rem; color: var(--text-3); text-align: center;
+  }
+
+  /* ============ MAIN CONTENT (70%) ============ */
+  .main {
+    flex: 1; height: 100%; display: flex; flex-direction: column;
+    overflow: hidden; min-width: 0; background: var(--bg);
+    transition: background 0.35s;
+  }
+
+  .topbar {
+    height: 64px; padding: 0 24px;
+    display: flex; align-items: center; gap: 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-2); flex-shrink: 0; z-index: 50;
+  }
+  .menu-toggle {
+    display: none; width: 40px; height: 40px;
+    border: none; background: var(--surface); color: var(--text);
+    border-radius: 10px; cursor: pointer;
+    align-items: center; justify-content: center;
+  }
+  .page-title { font-size: 1.15rem; font-weight: 700; color: var(--text); }
+  .topbar-spacer { flex: 1; }
+
+  .content {
+    flex: 1; overflow-y: auto; padding: 24px;
+    scrollbar-width: none; -ms-overflow-style: none;
+    animation: fadeIn 0.4s ease;
+  }
+  .content::-webkit-scrollbar { display: none; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ============ DASHBOARD ============ */
+  .welcome-banner {
+    padding: 24px; border-radius: 16px;
+    background:
+      radial-gradient(circle at 100% 0%, rgba(255,193,7,0.25), transparent 60%),
+      linear-gradient(135deg, var(--bg-2), var(--bg-3));
+    border: 1px solid var(--border); margin-bottom: 22px;
+    position: relative; overflow: hidden;
+  }
+  .welcome-banner::after {
+    content: ''; position: absolute; top: -50%; right: -10%;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, var(--gold-glow), transparent 70%);
+    border-radius: 50%; pointer-events: none;
+  }
+  .welcome-banner h1 {
+    font-size: clamp(1.3rem, 3.5vw, 1.9rem);
+    font-weight: 800; margin-bottom: 6px; letter-spacing: -0.5px;
+  }
+  .welcome-banner p { color: var(--text-2); font-size: 0.9rem; line-height: 1.5; }
+  .welcome-banner .accent {
+    background: linear-gradient(100deg, var(--gold), var(--gold-2));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; font-weight: 800;
+  }
+
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px; margin-bottom: 22px;
+  }
+
+  .stat-card {
+    padding: 20px; border-radius: 14px;
+    background: var(--bg-2); border: 1px solid var(--border);
+    position: relative; overflow: hidden; cursor: default;
+    transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+  }
+  .stat-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(255,193,7,0.4);
+    box-shadow: var(--shadow-sm);
+  }
+  .stat-card::before {
+    content: ''; position: absolute; inset: 0 0 auto 0; height: 3px;
+    background: var(--gold); opacity: 0; transition: opacity 0.25s;
+  }
+  .stat-card:hover::before { opacity: 1; }
+
+  .stat-icon {
+    width: 42px; height: 42px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 14px;
+  }
+  .stat-icon svg { width: 20px; height: 20px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .stat-icon.gold   { background: linear-gradient(135deg, #f59e0b, #b45309); box-shadow: 0 4px 14px rgba(245,158,11,0.45); }
+
+  .stat-value {
+    font-size: 1.9rem; font-weight: 800; color: var(--text);
+    line-height: 1; margin-bottom: 5px; letter-spacing: -0.5px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .stat-label {
+    font-size: 0.78rem; color: var(--text-3);
+    font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .stat-trend {
+    margin-top: 8px; font-size: 0.72rem; font-weight: 600;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .stat-trend.up   { color: var(--green); }
+  .stat-trend.down { color: var(--accent); }
+  .stat-trend.muted { color: var(--text-3); }
+
+  .stat-spinner {
+    width: 22px; height: 22px;
+    border: 3px solid var(--surface-2);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    display: inline-block;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .section-title {
+    font-size: 0.95rem; font-weight: 700; color: var(--text);
+    margin: 22px 0 12px; display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::before {
+    content: ''; width: 3px; height: 16px;
+    background: var(--gold); border-radius: 2px;
+    box-shadow: 0 0 8px var(--gold-glow);
+  }
+
+  .quick-links {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+  }
+  .quick-link {
+    padding: 18px; background: var(--bg-2);
+    border: 1px solid var(--border); border-radius: 12px;
+    cursor: pointer; position: relative; overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s, background 0.2s;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .quick-link:hover {
+    transform: translateY(-3px);
+    border-color: rgba(255,193,7,0.45);
+    background: var(--bg-3);
+  }
+  .quick-link svg { width: 24px; height: 24px; stroke: var(--gold); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .quick-link .ql-title { font-size: 0.88rem; font-weight: 700; color: var(--text); }
+  .quick-link .ql-sub { font-size: 0.72rem; color: var(--text-3); }
+
+  .activity-list {
+    background: var(--bg-2); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+  }
+  .activity-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px; border-bottom: 1px solid var(--border);
+    transition: background 0.2s;
+  }
+  .activity-item:last-child { border-bottom: none; }
+  .activity-item:hover { background: var(--surface); }
+  .activity-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--gold); box-shadow: 0 0 8px var(--gold-glow);
+    flex-shrink: 0;
+  }
+  .activity-text { flex: 1; font-size: 0.85rem; color: var(--text-2); }
+  .activity-text strong { color: var(--text); font-weight: 600; }
+  .activity-time { font-size: 0.72rem; color: var(--text-3); flex-shrink: 0; }
+
+  /* ============ CHANGE PASSCODE VIEW ============ */
+  .pass-view-wrap {
+    max-width: 560px;
+    margin: 0 auto;
+  }
+  .pass-view-head {
+    margin-bottom: 22px;
+  }
+  .pass-view-head h1 {
+    font-size: clamp(1.3rem, 3.5vw, 1.7rem);
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 6px;
+    letter-spacing: -0.4px;
+  }
+  .pass-view-head h1 .gold {
+    background: linear-gradient(100deg, var(--gold), var(--gold-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .pass-view-head p {
+    font-size: 0.86rem;
+    color: var(--text-3);
+  }
+
+  .pass-card {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 22px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+  }
+  .pass-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .pass-field {
+    margin-bottom: 18px;
+  }
+  .pass-field label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--gold);
+    margin-bottom: 7px;
+  }
+  .pass-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .pass-input-wrap input {
+    width: 100%;
+    padding: 13px 48px 13px 14px;
+    border-radius: 11px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.95rem;
+    font-family: inherit;
+    outline: none;
+    letter-spacing: 1px;
+    transition: border-color 0.22s, box-shadow 0.22s, background 0.22s;
+  }
+  .pass-input-wrap input:focus {
+    border-color: var(--gold);
+    background: var(--surface-2);
+    box-shadow: 0 0 0 4px var(--gold-glow);
+  }
+  .pass-input-wrap input::placeholder {
+    color: var(--text-3);
+    letter-spacing: 0.4px;
+  }
+  .pass-eye {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: transparent;
+    color: var(--text-3);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    transition: background 0.2s, color 0.2s;
+  }
+  .pass-eye:hover { background: var(--surface-2); color: var(--gold); }
+  .pass-eye svg {
+    width: 18px; height: 18px;
+    stroke: currentColor; fill: none;
+    stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+  }
+
+  .pass-msg {
+    min-height: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+  .pass-msg.err { color: var(--accent); }
+  .pass-msg.ok  { color: var(--green); }
+
+  .pass-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+  .pass-btn {
+    padding: 12px 20px;
+    border-radius: 11px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    cursor: pointer;
+    font-family: inherit;
+    border: none;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .pass-btn.ghost {
+    background: var(--surface);
+    color: var(--text-2);
+    border: 1.5px solid var(--border);
+  }
+  .pass-btn.ghost:hover { background: var(--surface-2); color: var(--text); }
+  .pass-btn.primary {
+    background: linear-gradient(135deg, var(--gold), var(--gold-2));
+    color: #1a1a1f;
+    box-shadow: var(--shadow-gold, 0 6px 22px rgba(255,193,7,0.28));
+  }
+  .pass-btn.primary:hover:not(:disabled) {
+    box-shadow: 0 10px 28px rgba(255,193,7,0.5);
+    transform: translateY(-1px);
+  }
+  .pass-btn.primary:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+  .pass-btn.loading {
+    position: relative;
+    color: transparent !important;
+  }
+  .pass-btn.loading::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 16px; height: 16px;
+    margin: -8px 0 0 -8px;
+    border: 2.5px solid rgba(0,0,0,0.25);
+    border-top-color: #1a1a1f;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  .pass-hint {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--border);
+    font-size: 0.76rem;
+    color: var(--text-3);
+    line-height: 1.5;
+  }
+  .pass-hint strong { color: var(--gold); }
+
+  /* ============ OVERLAY (mobile) ============ */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    z-index: 90;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .overlay.show { display: block; opacity: 1; }
+
+  /* ============ TOAST ============ */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(120px);
+    background: var(--bg-2);
+    color: var(--text);
+    padding: 12px 22px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    font-size: 0.86rem;
+    font-weight: 600;
+    z-index: 9999;
+    max-width: 90vw;
+    opacity: 0;
+    transition: transform 0.35s cubic-bezier(0.22,1,0.36,1), opacity 0.3s;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  .toast.success { border-color: rgba(74,222,128,0.5); color: var(--green); }
+  .toast.error   { border-color: rgba(255,107,107,0.5); color: #ff6b6b; }
+  
+    /* ============ LOGOUT CONFIRM POPUP ============ */
+  .logout-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 400;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .logout-overlay.show { display: flex; opacity: 1; }
+
+  .logout-box {
+    background: var(--bg-2);
+    border: 1px solid var(--border-strong, var(--border));
+    border-radius: 18px;
+    padding: 26px 24px 22px;
+    max-width: 380px;
+    width: 100%;
+    box-shadow: var(--shadow);
+    text-align: center;
+    animation: logoutModalIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes logoutModalIn {
+    from { opacity: 0; transform: translateY(20px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .logout-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: rgba(229,9,20,0.15);
+    border: 2px solid var(--accent);
+    margin: 0 auto 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .logout-icon svg {
+    width: 26px;
+    height: 26px;
+    stroke: var(--accent);
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .logout-box h3 {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .logout-box p {
+    font-size: 0.86rem;
+    color: var(--text-2);
+    margin-bottom: 22px;
+    line-height: 1.5;
+  }
+
+  .logout-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .logout-btn {
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    position: relative;
+  }
+  .logout-btn.cancel {
+    background: var(--surface);
+    color: var(--text-2);
+    border: 1.5px solid var(--border);
+  }
+  .logout-btn.cancel:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .logout-btn.confirm {
+    background: linear-gradient(135deg, var(--accent), #a9050d);
+    color: #fff;
+    box-shadow: 0 6px 18px var(--accent-glow);
+  }
+  .logout-btn.confirm:hover:not(:disabled) {
+    box-shadow: 0 8px 26px rgba(229,9,20,0.6);
+    transform: translateY(-1px);
+  }
+  .logout-btn.confirm:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .logout-btn.confirm.loading {
+    color: transparent !important;
+    pointer-events: none;
+  }
+  .logout-btn.confirm.loading::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 16px; height: 16px;
+    margin: -8px 0 0 -8px;
+    border: 2.5px solid rgba(255,255,255,0.35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  /* ============ MOBILE ============ */
+  @media (max-width: 900px) {
+    .sidebar {
+      position: fixed;
+      left: 0; top: 0; bottom: 0;
+      width: 82%; max-width: 320px; min-width: 0;
+      transform: translateX(-100%);
+      box-shadow: var(--shadow);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-close-btn { display: flex; }
+    .menu-toggle { display: flex; }
+    .content { padding: 18px; }
+    .topbar { padding: 0 16px; height: 58px; }
+  }
+
+  @media (max-width: 480px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .stat-card { padding: 14px; }
+    .stat-value { font-size: 1.45rem; }
+    .stat-label { font-size: 0.7rem; }
+    .welcome-banner { padding: 18px; }
+    .quick-links { grid-template-columns: repeat(2, 1fr); }
+    .pass-card { padding: 18px 16px; }
+    .pass-actions { flex-direction: column-reverse; }
+    .pass-actions .pass-btn { width: 100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+
+<!-- ============ AUTH GUARD ============ -->
+<script>
+(function guard() {
+  try {
+    const AUTH_KEY = 'rdc_doctor_auth_v1';
+    const REMEMBER_DAYS = 10;
+    let valid = false;
+
+    const remRaw = localStorage.getItem(AUTH_KEY);
+    if (remRaw) {
+      const r = JSON.parse(remRaw);
+      if (r && r.authed && (Date.now() - (r.ts || 0)) < REMEMBER_DAYS * 24 * 60 * 60 * 1000) {
+        valid = true;
+      } else {
+        localStorage.removeItem(AUTH_KEY);
+      }
+    }
+    if (!valid) {
+      const sesRaw = sessionStorage.getItem(AUTH_KEY);
+      if (sesRaw) {
+        const s = JSON.parse(sesRaw);
+        if (s && s.authed) valid = true;
+      }
+    }
+    if (!valid) {
+      document.documentElement.style.visibility = 'hidden';
+      window.location.replace('index.html');
+    }
+  } catch (_) {
+    window.location.replace('index.html');
+  }
+})();
+</script>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-wrap">
+        <img class="logo-img" src="https://lh3.googleusercontent.com/d/147vHtwdct3pCjF433I4Lsv2zcm-RPMiS" alt="Logo">
+        <div class="logo">
+          <span class="reshmi">Reshmi</span>
+          <span class="sub">Diagnostic · Tekari</span>
+        </div>
+      </div>
+      <button class="sidebar-close-btn" id="sidebarClose" aria-label="Close menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="user-chip">
+      <div class="user-avatar" id="userAvatar">D</div>
+      <div class="user-info">
+        <div class="name" id="userName">Doctor</div>
+        <div class="role">Administrator</div>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <!-- Dashboard -->
+      <div class="nav-item active" data-page="dashboard">
+        <svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        <span>Dashboard</span>
+      </div>
+
+      <!-- Generate Report -->
+      <div class="nav-item" data-href="Report.html">
+        <svg class="nav-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Generate Report</span>
+      </div>
+
+      <!-- Income -->
+      <div class="nav-item" data-href="Income.html">
+        <svg class="nav-icon" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span>Income</span>
+      </div>
+
+      <!-- Expenses -->
+      <div class="nav-item" data-href="Expenses.html">
+        <svg class="nav-icon" viewBox="0 0 24 24"><path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span>Expenses</span>
+      </div>
+	  
+	  <!-- Feedback -->
+<div class="nav-item" data-href="Feedback.html">
+    <svg class="nav-icon" viewBox="0 0 24 24"
+         fill="none" stroke="currentColor"
+         stroke-width="2" stroke-linecap="round"
+         stroke-linejoin="round">
+        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8
+                 8.5 8.5 0 0 1-7.6 4.7
+                 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7
+                 a8.38 8.38 0 0 1-.9-3.8
+                 8.5 8.5 0 0 1 4.7-7.6
+                 8.38 8.38 0 0 1 3.8-.9h.5
+                 a8.48 8.48 0 0 1 8 8v.5z"/>
+        <path d="M8 10h8"/>
+        <path d="M8 14h5"/>
+    </svg>
+    <span>Feedback</span>
+</div>
+
+      <!-- Setting (dropdown) -->
+      <div class="nav-item has-sub" data-sub="setting">
+        <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Setting</span>
+        <svg class="chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="submenu" id="sub-setting">
+
+        <!-- Dark Mode switch (theme toggle lives only here now) -->
+        <div class="setting-row">
+          <div class="label">
+            <span>Dark Mode</span>
+            <small>Toggle dark / light theme</small>
+          </div>
+          <div class="switch" id="themeSwitch" title="Toggle theme"></div>
+        </div>
+
+        <!-- Default (System) -->
+        <div class="setting-row action" id="defaultThemeBtn">
+          <div class="label">
+            <span>Default</span>
+            <small>Follow system theme</small>
+          </div>
+          <button class="mini-btn" id="defaultThemePill">Use System</button>
+        </div>
+
+        <!-- Change Passcode -->
+        <div class="setting-row action" id="changePassBtn">
+          <div class="label">
+            <span>Change Passcode</span>
+            <small>Update doctor login passcode</small>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+
+        <!-- Clear cache -->
+        <div class="setting-row action" id="clearCacheBtn" style="color:var(--accent);">
+          <div class="label">
+            <span style="color:var(--accent);">Clear Cache</span>
+            <small>Clear local storage & cache</small>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </div>
+      </div>
+
+      <!-- Logout -->
+      <div class="nav-item" id="logoutBtn" style="color:var(--accent);margin-top:8px;">
+        <svg class="nav-icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span>Logout</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">© 2026 Reshmi Diagnostic Center · Tekari</div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+    <div class="topbar">
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="page-title" id="pageTitle">Dashboard</div>
+      <div class="topbar-spacer"></div>
+      <!-- ✅ Top-right theme button removed -->
+    </div>
+
+    <div class="content" id="content">
+      <!-- Rendered by JS -->
+    </div>
+  </main>
+</div>
+
+<!-- ============ LOGOUT CONFIRM POPUP ============ -->
+<div class="logout-overlay" id="logoutDialog">
+  <div class="logout-box">
+    <div class="logout-icon">
+      <svg viewBox="0 0 24 24">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+        <polyline points="16 17 21 12 16 7"/>
+        <line x1="21" y1="12" x2="9" y2="12"/>
+      </svg>
+    </div>
+    <h3>Logout?</h3>
+    <p>Are you sure you want to logout? You will need your passcode to sign in again.</p>
+    <div class="logout-actions">
+      <button type="button" class="logout-btn cancel" id="logoutCancel">Cancel</button>
+      <button type="button" class="logout-btn confirm" id="logoutConfirm">Logout</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   CONFIG
+   ============================================================ */
+const CONFIG = {
+  API_URL: 'https://script.google.com/macros/s/AKfycbzpL75gSWIv6RmOjK1ZVEtersbpemKpGpfzPFM9NG_deqXCmYBOunsAVJZoRiEHSnlM/exec',
+  SPREADSHEET_ID: '1u2YkqTdHG495UlRYmOn4RbpOUuS-oIJp5EUT2l_nX8Y',
+  REPORT_SHEET: 'Report',
+  PASSCODE_SHEET: 'Passcode',
+  PASSCODE_HEADER: 'Passcode',
+  REPORT_CACHE_KEY: 'rdc_report_cache_v1',
+  REPORT_CACHE_TTL: 60 * 1000,
+  PASS_CACHE_KEY: 'rdc_passcode_cache_v1',
+};
+
+const THEME_KEY = 'rdc_theme';
+const AUTH_KEY  = 'rdc_doctor_auth_v1';
+
+/* ============================================================
+   DOM
+   ============================================================ */
+const $ = (id) => document.getElementById(id);
+const sidebar = $('sidebar');
+const overlay = $('overlay');
+const menuToggle = $('menuToggle');
+const sidebarClose = $('sidebarClose');
+const content = $('content');
+const pageTitle = $('pageTitle');
+const themeSwitch = $('themeSwitch');
+const defaultThemeBtn = $('defaultThemeBtn');
+const defaultThemePill = $('defaultThemePill');
+const changePassBtn = $('changePassBtn');
+const toastEl = $('toast');
+
+/* ============================================================
+   THEME
+   ============================================================ */
+function applyTheme(theme, persist = true) {
+  document.documentElement.setAttribute('data-theme', theme);
+  themeSwitch.classList.toggle('on', theme === 'dark');
+  if (persist) {
+    try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+  }
+}
+function clearThemeOverride() {
+  try { localStorage.removeItem(THEME_KEY); } catch (_) {}
+}
+function getSystemTheme() {
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+function initTheme() {
+  let saved = null;
+  try { saved = localStorage.getItem(THEME_KEY); } catch (_) {}
+  applyTheme(saved === 'dark' || saved === 'light' ? saved : getSystemTheme(), false);
+  updateDefaultPillState();
+}
+initTheme();
+
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+  let saved = null;
+  try { saved = localStorage.getItem(THEME_KEY); } catch (_) {}
+  if (!saved) {
+    applyTheme(e.matches ? 'dark' : 'light', false);
+    updateDefaultPillState();
+  }
+});
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute('data-theme') || 'dark';
+  applyTheme(current === 'dark' ? 'light' : 'dark', true);
+  updateDefaultPillState();
+}
+themeSwitch.addEventListener('click', toggleTheme);
+
+function updateDefaultPillState() {
+  let saved = null;
+  try { saved = localStorage.getItem(THEME_KEY); } catch (_) {}
+  const isSystem = !saved;
+  defaultThemePill.classList.toggle('active', isSystem);
+  defaultThemePill.textContent = isSystem ? 'System' : 'Use System';
+}
+
+function useSystemTheme() {
+  clearThemeOverride();
+  applyTheme(getSystemTheme(), false);
+  updateDefaultPillState();
+  showToast('Theme set to System default', 'success');
+}
+defaultThemeBtn.addEventListener('click', (e) => {
+  if (e.target === defaultThemePill) return;
+  useSystemTheme();
+});
+defaultThemePill.addEventListener('click', (e) => {
+  e.stopPropagation();
+  useSystemTheme();
+});
+
+/* ============================================================
+   USER INFO
+   ============================================================ */
+function loadUser() {
+  let name = 'Doctor';
+  try {
+    const rem = localStorage.getItem(AUTH_KEY);
+    const ses = sessionStorage.getItem(AUTH_KEY);
+    if (rem) { const r = JSON.parse(rem); if (r && r.name) name = r.name; }
+    else if (ses) { const s = JSON.parse(ses); if (s && s.name) name = s.name; }
+  } catch (_) {}
+  $('userName').textContent = name;
+  $('userAvatar').textContent = (name[0] || 'D').toUpperCase();
+}
+loadUser();
+
+/* ============================================================
+   SIDEBAR (mobile)
+   ============================================================ */
+function openSidebar() {
+  sidebar.classList.add('open');
+  overlay.classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function closeSidebar() {
+  sidebar.classList.remove('open');
+  overlay.classList.remove('show');
+  document.body.style.overflow = '';
+}
+menuToggle.addEventListener('click', openSidebar);
+sidebarClose.addEventListener('click', closeSidebar);
+overlay.addEventListener('click', closeSidebar);
+
+/* ============================================================
+   SWIPE GESTURES
+   ============================================================ */
+let touchStartX = 0, touchStartY = 0, touchStartTime = 0;
+const SWIPE_MIN_DIST = 60, SWIPE_MAX_TIME = 600, SWIPE_ANGLE_RATIO = 0.6;
+document.addEventListener('touchstart', (e) => {
+  if (e.touches.length !== 1) return;
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+  touchStartTime = Date.now();
+}, { passive: true });
+document.addEventListener('touchend', (e) => {
+  if (e.changedTouches.length !== 1) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  const dy = e.changedTouches[0].clientY - touchStartY;
+  const dt = Date.now() - touchStartTime;
+  if (dt > SWIPE_MAX_TIME) return;
+  if (Math.abs(dx) < SWIPE_MIN_DIST) return;
+  if (Math.abs(dy) > Math.abs(dx) * SWIPE_ANGLE_RATIO) return;
+  const isOpen = sidebar.classList.contains('open');
+  if (dx > 0 && !isOpen) openSidebar();
+  else if (dx < 0 && isOpen) closeSidebar();
+}, { passive: true });
+
+/* ============================================================
+   NAV — dropdowns
+   ============================================================ */
+document.querySelectorAll('.nav-item.has-sub').forEach(item => {
+  item.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const sub = $('sub-' + item.dataset.sub);
+    const isOpen = sub.classList.contains('open');
+    document.querySelectorAll('.submenu').forEach(s => s.classList.remove('open'));
+    document.querySelectorAll('.nav-item.has-sub').forEach(n => n.classList.remove('open'));
+    if (!isOpen) {
+      sub.classList.add('open');
+      item.classList.add('open');
+    }
+  });
+});
+
+/* ============================================================
+   NAV — page navigation
+   ============================================================ */
+document.querySelectorAll('.nav-item[data-page], .nav-item[data-href]').forEach(el => {
+  el.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (el.dataset.href) { window.location.href = el.dataset.href; return; }
+    if (el.dataset.page === 'dashboard') {
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      el.classList.add('active');
+      renderDashboard();
+      pageTitle.textContent = 'Dashboard';
+      closeSidebar();
+    }
+  });
+});
+
+/* ============================================================
+   LOGOUT (custom popup)
+   ============================================================ */
+const logoutDialog  = $('logoutDialog');
+const logoutCancel  = $('logoutCancel');
+const logoutConfirm = $('logoutConfirm');
+
+function openLogoutPopup() {
+  logoutConfirm.disabled = false;
+  logoutConfirm.classList.remove('loading');
+  logoutDialog.classList.add('show');
+}
+
+function closeLogoutPopup() {
+  logoutDialog.classList.remove('show');
+  logoutConfirm.disabled = false;
+  logoutConfirm.classList.remove('loading');
+}
+
+$('logoutBtn').addEventListener('click', openLogoutPopup);
+logoutCancel.addEventListener('click', closeLogoutPopup);
+
+// Click outside the box → close
+logoutDialog.addEventListener('click', (e) => {
+  if (e.target === logoutDialog) closeLogoutPopup();
+});
+
+// Esc key → close
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && logoutDialog.classList.contains('show')) {
+    closeLogoutPopup();
+  }
+});
+
+// Confirm logout
+logoutConfirm.addEventListener('click', () => {
+  logoutConfirm.disabled = true;
+  logoutConfirm.classList.add('loading');
+  try {
+    sessionStorage.removeItem(AUTH_KEY);
+    localStorage.removeItem(AUTH_KEY);
+  } catch (_) {}
+  // Brief pause so the spinner is visible before redirect
+  setTimeout(() => {
+    window.location.replace('index.html');
+  }, 350);
+});
+
+/* ============================================================
+   CLEAR CACHE
+   ============================================================ */
+$('clearCacheBtn').addEventListener('click', () => {
+  if (!confirm('Clear ALL cached data and local storage? This will also log you out.')) return;
+  try { localStorage.clear(); sessionStorage.clear(); } catch (_) {}
+  showToast('All cache & local storage cleared. Logging out…', 'success');
+  setTimeout(() => window.location.replace('index.html'), 1200);
+});
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+let toastTimer;
+function showToast(msg, type = 'success') {
+  clearTimeout(toastTimer);
+  toastEl.textContent = msg;
+  toastEl.className = 'toast show ' + type;
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3000);
+}
+
+/* ============================================================
+   FETCH TOTAL PATIENTS
+   ============================================================ */
+function getCachedReportData() {
+  try {
+    const raw = localStorage.getItem(CONFIG.REPORT_CACHE_KEY);
+    if (!raw) return null;
+    const p = JSON.parse(raw);
+    if (!p || !Array.isArray(p.data)) return null;
+    if (Date.now() - (p.ts || 0) > CONFIG.REPORT_CACHE_TTL) return null;
+    return p.data;
+  } catch (_) { return null; }
+}
+function setCachedReportData(data) {
+  try {
+    localStorage.setItem(CONFIG.REPORT_CACHE_KEY, JSON.stringify({ ts: Date.now(), data }));
+  } catch (_) {}
+}
+function countPatientsFromRows(rows) {
+  if (!Array.isArray(rows)) return 0;
+  let count = 0;
+  for (const row of rows) {
+    const key = Object.keys(row).find(k =>
+      k.toString().trim().toLowerCase().replace(/[\s._-]/g, '') === 'srno'
+    );
+    if (key) {
+      const v = row[key];
+      if (v !== null && v !== undefined && String(v).trim() !== '') count++;
+    }
+  }
+  return count;
+}
+async function fetchPatientCount() {
+  const cached = getCachedReportData();
+  if (cached) return countPatientsFromRows(cached);
+  const url = `${CONFIG.API_URL}?spreadsheetId=${encodeURIComponent(CONFIG.SPREADSHEET_ID)}&sheetName=${encodeURIComponent(CONFIG.REPORT_SHEET)}&t=${Date.now()}`;
+  const res = await fetch(url, { cache: 'no-store' });
+  const json = await res.json();
+  if (json.status !== 'success' || !Array.isArray(json.data)) {
+    throw new Error(json.message || 'Bad response');
+  }
+  setCachedReportData(json.data);
+  return countPatientsFromRows(json.data);
+}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+function renderDashboard() {
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good Morning' : hour < 18 ? 'Good Afternoon' : 'Good Evening';
+  const name = $('userName').textContent;
+
+  content.innerHTML = `
+    <div class="welcome-banner">
+      <h1>${greeting}, <span class="accent">${name}</span> 👋</h1>
+      <p>Welcome to <strong>Reshmi Diagnostic Center (Tekari)</strong>. Manage patient reports, income and expenses from here.</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon gold">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div class="stat-value" id="totalPatientsValue"><span class="stat-spinner"></span></div>
+        <div class="stat-label">Total Patients</div>
+        <div class="stat-trend muted" id="totalPatientsTrend">Fetching from sheet…</div>
+      </div>
+    </div>
+
+    <div class="section-title">Quick Access</div>
+    <div class="quick-links">
+      <div class="quick-link" onclick="location.href='Report.html'">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <div class="ql-title">Generate Report</div>
+        <div class="ql-sub">Add new patient report</div>
+      </div>
+      <div class="quick-link" onclick="location.href='Income.html'">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <div class="ql-title">Income</div>
+        <div class="ql-sub">Track earnings</div>
+      </div>
+      <div class="quick-link" onclick="location.href='Expenses.html'">
+        <svg viewBox="0 0 24 24"><path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <div class="ql-title">Expenses</div>
+        <div class="ql-sub">Manage expenses</div>
+      </div>
+    </div>
+
+    <div class="section-title">Recent Activity</div>
+    <div class="activity-list">
+      <div class="activity-item">
+        <div class="activity-dot"></div>
+        <div class="activity-text"><strong>New patient report</strong> generated</div>
+        <div class="activity-time">Just now</div>
+      </div>
+      <div class="activity-item">
+        <div class="activity-dot" style="background:var(--green);box-shadow:0 0 8px rgba(74,222,128,0.5);"></div>
+        <div class="activity-text"><strong>Income entry</strong> recorded</div>
+        <div class="activity-time">12 min ago</div>
+      </div>
+      <div class="activity-item">
+        <div class="activity-dot" style="background:var(--blue);box-shadow:0 0 8px rgba(96,165,250,0.5);"></div>
+        <div class="activity-text"><strong>Expense</strong> added</div>
+        <div class="activity-time">1 hr ago</div>
+      </div>
+    </div>
+  `;
+
+  loadPatientCount();
+}
+
+async function loadPatientCount() {
+  const valueEl = $('totalPatientsValue');
+  const trendEl = $('totalPatientsTrend');
+  if (!valueEl || !trendEl) return;
+
+  try {
+    const count = await fetchPatientCount();
+    valueEl.textContent = count.toLocaleString('en-IN');
+    trendEl.textContent = count > 0 ? `✔ ${count} records found` : 'No records yet';
+    trendEl.className = 'stat-trend up';
+  } catch (err) {
+    const cached = getCachedReportData();
+    if (cached) {
+      const count = countPatientsFromRows(cached);
+      valueEl.textContent = count.toLocaleString('en-IN');
+      trendEl.textContent = 'Using cached data';
+      trendEl.className = 'stat-trend muted';
+    } else {
+      valueEl.textContent = '—';
+      trendEl.textContent = 'Could not load: ' + (err.message || 'error');
+      trendEl.className = 'stat-trend down';
+    }
+  }
+}
+
+/* ============================================================
+   CHANGE PASSCODE VIEW
+   ============================================================ */
+function renderChangePasscode() {
+  content.innerHTML = `
+    <div class="pass-view-wrap">
+      <div class="pass-view-head">
+        <h1>Change <span class="gold">Passcode</span></h1>
+        <p>Update the doctor login passcode.</p>
+      </div>
+
+      <div class="pass-card">
+        <form id="changePassForm" autocomplete="off" novalidate>
+          <div class="pass-field">
+            <label for="newPass">New Passcode</label>
+            <div class="pass-input-wrap">
+              <input type="password" id="newPass" placeholder="Enter new passcode…" autocomplete="new-password" spellcheck="false">
+              <button type="button" class="pass-eye" data-target="newPass" aria-label="Show / hide passcode">
+                <svg class="eye-open" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-closed" viewBox="0 0 24 24" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="pass-field">
+            <label for="confirmPass">Confirm Passcode</label>
+            <div class="pass-input-wrap">
+              <input type="password" id="confirmPass" placeholder="Re-enter new passcode…" autocomplete="new-password" spellcheck="false">
+              <button type="button" class="pass-eye" data-target="confirmPass" aria-label="Show / hide passcode">
+                <svg class="eye-open" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-closed" viewBox="0 0 24 24" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="pass-msg" id="passMsg"></div>
+
+          <div class="pass-actions">
+            <button type="button" class="pass-btn ghost" id="cancelPassBtn">Cancel</button>
+            <button type="submit" class="pass-btn primary" id="submitPassBtn">Change Passcode</button>
+          </div>
+
+          <div class="pass-hint">
+            <strong>Tip:</strong> Use at least 4 characters. Passcode is Secure <b>Passcode</b> is used for doctor login, Just Remember Don't use "0" first
+          </div>
+        </form>
+      </div>
+    </div>
+  `;
+
+  // Wire eye toggles
+  content.querySelectorAll('.pass-eye').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = $(btn.dataset.target);
+      if (!target) return;
+      const isPwd = target.type === 'password';
+      target.type = isPwd ? 'text' : 'password';
+      btn.querySelector('.eye-open').style.display = isPwd ? 'none' : 'block';
+      btn.querySelector('.eye-closed').style.display = isPwd ? 'block' : 'none';
+    });
+  });
+
+  // Cancel
+  $('cancelPassBtn').addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const dash = document.querySelector('.nav-item[data-page="dashboard"]');
+    if (dash) dash.classList.add('active');
+    renderDashboard();
+    pageTitle.textContent = 'Dashboard';
+  });
+
+  // Submit
+  $('changePassForm').addEventListener('submit', handleChangePasscode);
+}
+
+async function handleChangePasscode(e) {
+  e.preventDefault();
+  const msgEl = $('passMsg');
+  const newPassEl = $('newPass');
+  const confirmEl = $('confirmPass');
+  const submitBtn = $('submitPassBtn');
+
+  msgEl.textContent = '';
+  msgEl.className = 'pass-msg';
+
+  const newPass = newPassEl.value.trim();
+  const confirm = confirmEl.value.trim();
+
+  if (!newPass) {
+    msgEl.textContent = '❌ Please enter a new passcode.';
+    msgEl.classList.add('err');
+    newPassEl.focus();
+    return;
+  }
+  if (newPass.length < 4) {
+    msgEl.textContent = '❌ Passcode must be at least 4 characters.';
+    msgEl.classList.add('err');
+    newPassEl.focus();
+    return;
+  }
+  if (newPass !== confirm) {
+    msgEl.textContent = '❌ Passcodes do not match.';
+    msgEl.classList.add('err');
+    confirmEl.focus();
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.classList.add('loading');
+
+  try {
+    // 1) Read current sheet to find the row index of the first non-empty Passcode
+    const readUrl = `${CONFIG.API_URL}?spreadsheetId=${encodeURIComponent(CONFIG.SPREADSHEET_ID)}&sheetName=${encodeURIComponent(CONFIG.PASSCODE_SHEET)}&t=${Date.now()}`;
+    const readRes = await fetch(readUrl, { cache: 'no-store' });
+    const readJson = await readRes.json();
+    if (readJson.status !== 'success' || !Array.isArray(readJson.data)) {
+      throw new Error(readJson.message || 'Could not read Passcode sheet');
+    }
+
+    // Find the row where Passcode column exists and has a value
+    let targetRowIndex = null;
+    for (let i = 0; i < readJson.data.length; i++) {
+      const row = readJson.data[i];
+      const key = Object.keys(row).find(k =>
+        k.toString().trim().toLowerCase() === CONFIG.PASSCODE_HEADER.toLowerCase()
+      );
+      if (key) {
+        const v = String(row[key] || '').trim();
+        if (v !== '') {
+          targetRowIndex = i + 2; // header is row 1, data starts row 2
+          break;
+        }
+      }
+    }
+
+    // 2) Update if found, else insert new row
+    const fd = new FormData();
+    if (targetRowIndex) {
+      fd.append('action', 'update');
+      fd.append('rowIndex', targetRowIndex);
+    } else {
+      fd.append('action', 'insert');
+    }
+    fd.append('spreadsheetId', CONFIG.SPREADSHEET_ID);
+    fd.append('sheetName', CONFIG.PASSCODE_SHEET);
+    fd.append(CONFIG.PASSCODE_HEADER, newPass);
+
+    const writeRes = await fetch(CONFIG.API_URL, { method: 'POST', body: fd });
+    const writeJson = await writeRes.json();
+    if (writeJson.status !== 'success') {
+      throw new Error(writeJson.message || 'Could not save passcode');
+    }
+
+    // 3) Clear passcode cache so next login uses new value
+    try { localStorage.removeItem(CONFIG.PASS_CACHE_KEY); } catch (_) {}
+
+    msgEl.textContent = '✅ Passcode updated successfully!';
+    msgEl.classList.add('ok');
+
+    // Clear fields
+    newPassEl.value = '';
+    confirmEl.value = '';
+    newPassEl.type = 'password';
+    confirmEl.type = 'password';
+    content.querySelectorAll('.pass-eye').forEach(btn => {
+      const open = btn.querySelector('.eye-open');
+      const closed = btn.querySelector('.eye-closed');
+      if (open && closed) { open.style.display = 'block'; closed.style.display = 'none'; }
+    });
+
+    showToast('Passcode updated successfully!', 'success');
+
+    // Optional: auto-return to dashboard after a short delay
+    setTimeout(() => {
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      const dash = document.querySelector('.nav-item[data-page="dashboard"]');
+      if (dash) dash.classList.add('active');
+      renderDashboard();
+      pageTitle.textContent = 'Dashboard';
+    }, 1400);
+
+  } catch (err) {
+    console.error(err);
+    msgEl.textContent = '❌ ' + (err.message || 'Failed to update passcode');
+    msgEl.classList.add('err');
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.classList.remove('loading');
+  }
+}
+
+/* ============================================================
+   CHANGE PASSCODE BUTTON (Setting → Change Passcode)
+   ============================================================ */
+changePassBtn.addEventListener('click', () => {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  renderChangePasscode();
+  pageTitle.textContent = 'Change Passcode';
+  closeSidebar();
+});
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+renderDashboard();
+
+/* ============================================================
+   AUTH RE-CHECK PERIODICALLY
+   ============================================================ */
+setInterval(() => {
+  let valid = false;
+  try {
+    const rem = localStorage.getItem(AUTH_KEY);
+    if (rem) {
+      const r = JSON.parse(rem);
+      valid = r.authed && (Date.now() - (r.ts || 0)) < 10 * 24 * 60 * 60 * 1000;
+      if (!valid) localStorage.removeItem(AUTH_KEY);
+    }
+    if (!valid && sessionStorage.getItem(AUTH_KEY)) valid = true;
+  } catch (_) {}
+  if (!valid) window.location.replace('index.html');
+}, 60000);
+</script>
+</body>
+</html>

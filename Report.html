@@ -1,0 +1,3692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab · Reports</title>
+<style>
+  /* ============================================================
+     THEME TOKENS
+     ============================================================ */
+  :root {
+    --bg: #0b0b10; --bg-2: #13131a; --bg-3: #1a1a23;
+    --surface: rgba(255,255,255,0.045);
+    --surface-2: rgba(255,255,255,0.08);
+    --surface-hover: rgba(255,255,255,0.06);
+    --border: rgba(255,255,255,0.10);
+    --border-strong: rgba(255,255,255,0.18);
+    --text: #f5f5f8; --text-2: #b9b9c6; --text-3: #7c7c8a;
+    --accent: #e50914; --accent-2: #ff1f2a;
+    --accent-glow: rgba(229,9,20,0.40);
+    --gold: #ffc107; --gold-2: #ffdb4d;
+    --gold-glow: rgba(255,193,7,0.35);
+    --gold-soft: rgba(255,193,7,0.14);
+    --green: #4ade80; --blue: #60a5fa; --red: #ff6b6b;
+    --shadow: 0 14px 44px rgba(0,0,0,0.55);
+    --shadow-sm: 0 4px 16px rgba(0,0,0,0.35);
+    --shadow-gold: 0 6px 22px rgba(255,193,7,0.28);
+    color-scheme: dark;
+  }
+  html[data-theme="light"] {
+    --bg: #f3f3f7; --bg-2: #ffffff; --bg-3: #ececf2;
+    --surface: rgba(0,0,0,0.035);
+    --surface-2: rgba(0,0,0,0.065);
+    --surface-hover: rgba(0,0,0,0.05);
+    --border: rgba(0,0,0,0.09);
+    --border-strong: rgba(0,0,0,0.16);
+    --text: #14141a; --text-2: #4c4c58; --text-3: #8a8a96;
+    --accent: #d4080f; --accent-2: #e50914;
+    --accent-glow: rgba(212,8,15,0.28);
+    --gold: #b8860b; --gold-2: #d4a017;
+    --gold-glow: rgba(184,134,11,0.28);
+    --gold-soft: rgba(184,134,11,0.14);
+    --green: #15803d; --blue: #1d4ed8; --red: #dc2626;
+    --shadow: 0 14px 44px rgba(0,0,0,0.14);
+    --shadow-sm: 0 4px 16px rgba(0,0,0,0.08);
+    --shadow-gold: 0 6px 22px rgba(184,134,11,0.22);
+    color-scheme: light;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body {
+    height:100%; font-family:'Segoe UI', system-ui, -apple-system, sans-serif;
+    color:var(--text); background:var(--bg);
+    transition: background .35s, color .35s;
+  }
+  body { overflow-x:hidden; min-height:100vh; }
+
+  /* TOPBAR */
+  .topbar {
+    position:sticky; top:0; height:62px; padding:0 20px;
+    display:flex; align-items:center; gap:12px;
+    background:var(--bg-2); border-bottom:1px solid var(--border);
+    z-index:50; box-shadow:0 2px 12px rgba(0,0,0,.15);
+  }
+  .back-btn, .icon-btn {
+    width:38px; height:38px; border:1px solid var(--border);
+    background:var(--surface); color:var(--text); border-radius:10px;
+    cursor:pointer; display:flex; align-items:center; justify-content:center;
+    transition: all .2s; flex-shrink:0;
+  }
+  .back-btn:hover, .icon-btn:hover { background:var(--surface-2); border-color:var(--border-strong); }
+  .back-btn:active, .icon-btn:active { transform:scale(.92); }
+  .back-btn svg, .icon-btn svg {
+    width:18px; height:18px; stroke:currentColor; fill:none;
+    stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round;
+  }
+  .topbar-title { font-size:1.05rem; font-weight:700; flex:1; letter-spacing:-.3px; }
+  .topbar-title .accent {
+    background:linear-gradient(100deg, var(--accent), var(--accent-2));
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+    font-weight:800;
+  }
+  .topbar-title .gold-dot {
+    display:inline-block; width:7px; height:7px;
+    background:var(--gold); border-radius:50%;
+    margin:0 6px 2px 8px; box-shadow:0 0 10px var(--gold-glow);
+  }
+  .sync-badge {
+    display:inline-flex; align-items:center; gap:5px; padding:4px 9px;
+    border-radius:20px; font-size:.66rem; font-weight:700;
+    text-transform:uppercase; letter-spacing:.5px;
+    background:var(--surface); border:1px solid var(--border);
+    color:var(--text-3); white-space:nowrap; transition:all .3s;
+  }
+  .sync-badge .dot {
+    width:6px; height:6px; border-radius:50%; background:var(--green);
+    box-shadow:0 0 8px rgba(74,222,128,.7); animation:pulse 1.8s ease-in-out infinite;
+  }
+  .sync-badge.syncing .dot { background:var(--gold); box-shadow:0 0 8px var(--gold-glow); }
+  .sync-badge.error .dot { background:var(--red); box-shadow:0 0 8px rgba(255,107,107,.6); animation:none; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+  /* PAGE / VIEWS */
+  .page { max-width:1240px; margin:0 auto; padding:20px 18px 80px; }
+  .view { display:none; animation:fadeIn .35s ease; }
+  .view.active { display:block; }
+  @keyframes fadeIn { from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:translateY(0)} }
+
+  /* ACTION BAR */
+  .action-bar {
+    display:flex; flex-wrap:wrap; gap:10px; align-items:center;
+    margin-bottom:16px;
+  }
+  .btn {
+    padding:11px 16px; border-radius:11px; font-size:.86rem; font-weight:600;
+    font-family:inherit; cursor:pointer; display:inline-flex; align-items:center; gap:8px;
+    transition: transform .15s, box-shadow .2s, background .2s, border-color .2s;
+    border:1.5px solid var(--border); background:var(--surface); color:var(--text);
+    white-space:nowrap;
+  }
+  .btn:hover { background:var(--surface-2); border-color:var(--border-strong); transform:translateY(-1px); }
+  .btn:active { transform:translateY(0) scale(.97); }
+  .btn svg {
+    width:16px; height:16px; stroke:currentColor; fill:none;
+    stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round;
+  }
+  .btn-primary {
+    background:linear-gradient(135deg, var(--accent), #a9050d);
+    color:#fff; border:none; box-shadow:0 6px 18px var(--accent-glow);
+  }
+  .btn-primary:hover { box-shadow:0 8px 26px rgba(229,9,20,.6); }
+  .btn[disabled] { opacity:.55; cursor:not-allowed; transform:none; }
+  .spacer { flex:1; }
+
+  /* SEARCH */
+  .search-wrap { position:relative; margin-bottom:16px; }
+  .search-wrap input {
+    width:100%; padding:14px 44px 14px 48px; border-radius:12px;
+    border:1.5px solid var(--border); background:var(--bg-2); color:var(--text);
+    font-size:.95rem; font-family:inherit; outline:none;
+    transition: border-color .25s, box-shadow .25s;
+    box-shadow:var(--shadow-sm);
+  }
+  .search-wrap input::placeholder { color:var(--text-3); }
+  .search-wrap input:focus { border-color:var(--gold); box-shadow:0 0 0 4px var(--gold-glow), var(--shadow-sm); }
+  .search-icon {
+    position:absolute; left:16px; top:50%; transform:translateY(-50%);
+    width:20px; height:20px; stroke:var(--text-3); fill:none; stroke-width:2.5;
+    stroke-linecap:round; stroke-linejoin:round; pointer-events:none;
+  }
+  .search-clear {
+    position:absolute; right:10px; top:50%; transform:translateY(-50%);
+    width:28px; height:28px; border:none; background:transparent; color:var(--text-3);
+    border-radius:8px; cursor:pointer; display:none; align-items:center; justify-content:center;
+    transition: background .2s, color .2s;
+  }
+  .search-clear:hover { background:var(--surface-2); color:var(--gold); }
+  .search-clear svg { width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:3; stroke-linecap:round; }
+  .search-wrap.has-value .search-clear { display:flex; }
+
+  /* LIST TABLE */
+  .table-wrap {
+    background:var(--bg-2); border:1px solid var(--border);
+    border-radius:14px; overflow:hidden; box-shadow:var(--shadow-sm);
+  }
+  table { width:100%; border-collapse:collapse; font-size:.9rem; }
+  thead { background:var(--bg-3); }
+  th {
+    padding:14px 16px; text-align:left; font-size:.72rem; font-weight:800;
+    text-transform:uppercase; letter-spacing:1.1px; color:var(--gold);
+    border-bottom:1px solid var(--border-strong); white-space:nowrap;
+  }
+  th.center, td.center { text-align:center; }
+  th.right, td.right { text-align:right; }
+  tbody tr { border-bottom:1px solid var(--border); transition:background .15s; }
+  tbody tr:last-child { border-bottom:none; }
+  tbody tr:hover { background:var(--surface-hover); }
+  td { padding:14px 16px; color:var(--text-2); vertical-align:middle; }
+  td.sr { font-weight:800; color:var(--text); }
+  td.name { color:var(--text); font-weight:600; }
+  td.uid { color:var(--gold); font-weight:700; font-family:'Consolas','Monaco',monospace; letter-spacing:.5px; }
+  td.date { color:var(--text-2); font-size:.85rem; white-space:nowrap; font-weight:500; }
+  td.specimen { color:var(--text-2); }
+
+  .btn-view {
+    padding:7px 14px; border-radius:8px; border:1.5px solid var(--border);
+    background:var(--surface); color:var(--text); font-size:.78rem; font-weight:700;
+    cursor:pointer; display:inline-flex; align-items:center; gap:6px;
+    transition: all .2s; font-family:inherit;
+  }
+  .btn-view:hover {
+    background:var(--gold); border-color:var(--gold); color:#1a1a1f;
+    box-shadow:var(--shadow-gold);
+  }
+  .btn-view svg { width:13px; height:13px; stroke:currentColor; fill:none; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+
+  .empty-state, .loading-state { padding:60px 20px; text-align:center; color:var(--text-3); }
+  .empty-state svg {
+    width:52px; height:52px; stroke:var(--text-3); fill:none; stroke-width:1.5;
+    margin-bottom:14px; opacity:.55;
+  }
+  .empty-state h3 { font-size:1rem; font-weight:700; margin-bottom:4px; color:var(--text-2); }
+  .empty-state p { font-size:.85rem; }
+  .loader {
+    width:38px; height:38px; border:3px solid var(--surface-2);
+    border-top-color:var(--gold); border-radius:50%;
+    animation:spin .8s linear infinite; margin:0 auto 14px;
+  }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  /* FORM HEAD */
+  .form-head { display:flex; align-items:center; gap:12px; margin-bottom:22px; animation:fadeIn .4s ease; }
+  .form-back {
+    width:40px; height:40px; border:1.5px solid var(--border);
+    background:var(--surface); color:var(--text); border-radius:11px;
+    cursor:pointer; display:flex; align-items:center; justify-content:center;
+    transition:all .2s; flex-shrink:0;
+  }
+  .form-back:hover { background:var(--surface-2); border-color:var(--gold); color:var(--gold); }
+  .form-back:active { transform:scale(.94); }
+  .form-back svg { width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+  .form-head h1 { font-size:clamp(1.3rem, 4.5vw, 1.7rem); font-weight:800; letter-spacing:-.5px; }
+  .form-head h1 .gold { color:var(--gold); }
+  .form-head p { font-size:.82rem; color:var(--text-3); margin-top:2px; }
+
+  /* FORM CARD */
+  .form-card {
+    background:var(--bg-2); border:1px solid var(--border);
+    border-radius:16px; padding:26px 24px; box-shadow:var(--shadow-sm);
+    position:relative; overflow:visible; animation:fadeIn .5s ease .05s both;
+  }
+  .form-card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:3px;
+    background:linear-gradient(90deg, transparent, var(--gold), transparent);
+    animation:accentMove 3s ease-in-out infinite; border-radius:16px 16px 0 0;
+  }
+  @keyframes accentMove {
+    0%,100% { opacity:.5; transform:translateX(-30%); }
+    50%     { opacity:1;  transform:translateX(30%); }
+  }
+  .form-card.editing::before {
+    background:linear-gradient(90deg, transparent, var(--gold-2), var(--gold), var(--gold-2), transparent);
+  }
+
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px 16px; }
+  .field { position:relative; min-width:0; }
+  .field-full { grid-column:1 / -1; }
+  .field label {
+    display:block; font-size:.68rem; font-weight:800; text-transform:uppercase;
+    letter-spacing:1px; color:var(--gold); margin-bottom:6px; opacity:.92;
+  }
+  .input-wrap { position:relative; display:flex; align-items:center; }
+  .input-wrap input, .input-wrap textarea, .input-wrap select {
+    width:100%; padding:12px 13px; font-size:.9rem; color:var(--text);
+    background:var(--surface); border:1.5px solid var(--border);
+    border-radius:10px; outline:none; font-family:inherit; resize:vertical;
+    transition: border-color .25s, background .25s, box-shadow .25s;
+  }
+  .input-wrap input::placeholder, .input-wrap textarea::placeholder { color:var(--text-3); font-size:.85rem; }
+  .input-wrap input:focus, .input-wrap textarea:focus, .input-wrap select:focus {
+    border-color:var(--gold); background:var(--surface-2); box-shadow:0 0 0 4px var(--gold-glow);
+  }
+  .input-wrap input[readonly] { opacity:.75; cursor:not-allowed; }
+  /* Unique ID field — special monospace gold look */
+  .input-wrap.uid input {
+    font-family:'Consolas','Monaco',monospace;
+    font-weight:800; letter-spacing:1.5px; color:var(--gold);
+    text-align:center;
+  }
+  .input-wrap select {
+    appearance:none; -webkit-appearance:none; -moz-appearance:none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b9b9c6' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat:no-repeat; background-position:right 12px center; background-size:14px;
+    padding-right:36px;
+  }
+  html[data-theme="light"] .input-wrap select {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234c4c58' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  }
+  .input-wrap select option { background:var(--bg-3); color:var(--text); }
+
+  /* COMBO BOX */
+  .combo { position:relative; }
+  .combo input {
+    width:100%; padding:12px 36px 12px 13px; font-size:.9rem; color:var(--text);
+    background:var(--surface); border:1.5px solid var(--border); border-radius:10px;
+    outline:none; font-family:inherit;
+    transition: border-color .25s, background .25s, box-shadow .25s;
+  }
+  .combo input::placeholder { color:var(--text-3); }
+  .combo input:focus { border-color:var(--gold); background:var(--surface-2); box-shadow:0 0 0 4px var(--gold-glow); }
+  .combo-arrow {
+    position:absolute; right:11px; top:50%; transform:translateY(-50%);
+    width:14px; height:14px; stroke:var(--text-3); fill:none; stroke-width:2.5;
+    stroke-linecap:round; stroke-linejoin:round; pointer-events:none; transition:transform .25s;
+  }
+  .combo.open .combo-arrow { transform:translateY(-50%) rotate(180deg); }
+  .combo-list {
+    position:absolute; top:calc(100% + 6px); left:0; right:0;
+    background:var(--bg-3); border:1px solid var(--border-strong);
+    border-radius:11px; box-shadow:var(--shadow);
+    max-height:240px; overflow-y:auto; z-index:60; display:none; padding:6px;
+  }
+  .combo.open .combo-list { display:block; animation:dropIn .18s ease; }
+  @keyframes dropIn { from{opacity:0; transform:translateY(-6px)} to{opacity:1; transform:translateY(0)} }
+  .combo-opt {
+    padding:9px 12px; border-radius:8px; font-size:.86rem; color:var(--text-2);
+    cursor:pointer; display:flex; align-items:center; justify-content:space-between;
+    gap:8px; transition: background .15s, color .15s;
+  }
+  .combo-opt:hover, .combo-opt.highlighted { background:var(--surface-2); color:var(--text); }
+  .combo-opt.new { color:var(--gold); font-weight:700; }
+  .combo-empty { padding:12px; font-size:.82rem; color:var(--text-3); text-align:center; }
+
+  /* TESTS SECTION */
+  .tests-card {
+    margin-top:20px; background:var(--bg-2); border:1px solid var(--border);
+    border-radius:16px; padding:20px 18px; box-shadow:var(--shadow-sm);
+    animation:fadeIn .5s ease .1s both;
+  }
+  .tests-card h2 {
+    font-size:.95rem; font-weight:800; margin-bottom:14px; color:var(--text);
+    display:flex; align-items:center; gap:8px;
+  }
+  .tests-card h2 .badge {
+    font-size:.62rem; padding:2px 8px; border-radius:10px;
+    background:var(--gold-soft); color:var(--gold); font-weight:800;
+    letter-spacing:.4px; text-transform:uppercase; border:1px solid rgba(255,193,7,.3);
+  }
+  .tests-table { width:100%; border-collapse:separate; border-spacing:0; }
+  .tests-table thead th {
+    background:var(--bg-3); text-align:left; font-size:.68rem; font-weight:800;
+    text-transform:uppercase; letter-spacing:.8px; color:var(--gold);
+    padding:10px 12px; border-bottom:1px solid var(--border-strong);
+    white-space:nowrap;
+  }
+  .tests-table thead th:first-child { border-top-left-radius:10px; }
+  .tests-table thead th:last-child  { border-top-right-radius:10px; }
+  .tests-table tbody td {
+    padding:8px 10px; border-bottom:1px solid var(--border); vertical-align:middle;
+  }
+  .tests-table tbody tr:last-child td { border-bottom:none; }
+  .tests-table tbody tr:nth-child(even) td { background:rgba(255,255,255,.02); }
+  html[data-theme="light"] .tests-table tbody tr:nth-child(even) td { background:rgba(0,0,0,.02); }
+  .tests-table .row-num {
+    width:32px; text-align:center; font-size:.72rem; font-weight:800; color:var(--text-3);
+  }
+  .tests-table input {
+    width:100%; background:transparent; border:1.5px solid transparent;
+    color:var(--text); font-size:.88rem; padding:8px 10px; border-radius:8px;
+    outline:none; font-family:inherit; transition: all .2s;
+  }
+  .tests-table input::placeholder { color:var(--text-3); font-size:.82rem; }
+  .tests-table input:hover { border-color:var(--border); background:var(--surface); }
+  .tests-table input:focus { border-color:var(--gold); background:var(--surface-2); box-shadow:0 0 0 3px var(--gold-glow); }
+  .tests-table tr.hidden { display:none; }
+
+  .test-card { display:none; }
+
+  .remove-btn {
+    width:32px; height:32px; border-radius:8px; border:1.5px solid var(--border);
+    background:var(--surface); color:var(--text-3); cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center;
+    transition: all .2s; font-family:inherit; padding:0;
+  }
+  .remove-btn:hover { background:rgba(229,9,20,.15); border-color:var(--accent); color:var(--accent); }
+  .remove-btn:active { transform:scale(.9); }
+  .remove-btn svg { width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+  .remove-btn.pending-clear {
+    background:var(--gold-soft); border-color:var(--gold); color:var(--gold);
+  }
+
+  .tests-actions {
+    display:flex; flex-wrap:wrap; gap:10px; align-items:center;
+    margin-top:16px; padding-top:16px; border-top:1px dashed var(--border);
+  }
+  .tests-actions .counter { font-size:.78rem; color:var(--text-3); margin-left:auto; font-weight:600; }
+
+  /* FORM ACTIONS */
+  .form-actions { display:flex; gap:10px; margin-top:22px; padding-top:20px; border-top:1px solid var(--border); }
+  .btn-submit {
+    flex:1; padding:13px; font-size:.92rem; font-weight:800; letter-spacing:.8px;
+    text-transform:uppercase; color:#fff;
+    background:linear-gradient(135deg, var(--accent), #a9050d);
+    border:none; border-radius:11px; cursor:pointer; position:relative;
+    overflow:hidden; transition: transform .15s, box-shadow .25s;
+    box-shadow:0 8px 24px var(--accent-glow); font-family:inherit;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+  }
+  .btn-submit.edit-mode {
+    background:linear-gradient(135deg, var(--gold), var(--gold-2));
+    color:#1a1a1f;
+    box-shadow: var(--shadow-gold);
+  }
+  .btn-submit.edit-mode:hover:not(:disabled) { box-shadow:0 10px 32px rgba(255,193,7,.55); }
+  .btn-submit:hover:not(:disabled) { box-shadow:0 10px 32px rgba(229,9,20,.6); transform:translateY(-2px); }
+  .btn-submit:active:not(:disabled) { transform:translateY(0) scale(.98); }
+  .btn-submit:disabled { opacity:.65; cursor:not-allowed; }
+  .btn-cancel {
+    padding:13px 20px; font-size:.88rem; font-weight:700; letter-spacing:.6px;
+    text-transform:uppercase; color:var(--text-2); background:var(--surface);
+    border:1.5px solid var(--border); border-radius:11px; cursor:pointer;
+    transition:all .2s; font-family:inherit;
+  }
+  .btn-cancel:hover { background:var(--surface-2); color:var(--text); border-color:var(--border-strong); }
+  .spinner {
+    width:16px; height:16px; border:2.5px solid rgba(255,255,255,.35);
+    border-top-color:#fff; border-radius:50%; animation:spin .7s linear infinite;
+    display:none;
+  }
+  .btn-submit.edit-mode .spinner {
+    border-color: rgba(0,0,0,.25);
+    border-top-color: #1a1a1f;
+  }
+  .btn-submit.loading .spinner { display:block; }
+
+  /* ============================================================
+     DETAIL CARD  — 4-column grid on desktop
+     ============================================================ */
+  .detail-card {
+    background:var(--bg-2); border:1px solid var(--border); border-radius:16px;
+    padding:24px 22px; box-shadow:var(--shadow-sm); animation:fadeIn .5s ease;
+  }
+  .detail-grid {
+    display:grid;
+    grid-template-columns:repeat(4, minmax(0, 1fr));
+    gap:12px 14px;
+  }
+  .detail-item {
+    padding:14px 16px; background:var(--surface); border:1px solid var(--border);
+    border-left:3px solid var(--gold); border-radius:10px;
+    display:flex; flex-direction:column; gap:4px; min-width:0;
+  }
+  .detail-item.full { grid-column:1 / -1; }
+  .detail-item.uid-item .val {
+    color:var(--gold);
+    font-family:'Consolas','Monaco',monospace;
+    font-weight:800;
+    letter-spacing:1.2px;
+  }
+  .detail-item .lbl {
+    font-size:.63rem; font-weight:800; text-transform:uppercase;
+    letter-spacing:1px; color:var(--text-3);
+  }
+  .detail-item .val {
+    font-size:.93rem; font-weight:600; color:var(--text);
+    word-break:break-word; overflow-wrap:anywhere;
+  }
+  .detail-tests { margin-top:18px; padding-top:18px; border-top:1px dashed var(--border); }
+  .detail-tests h3 {
+    font-size:.72rem; font-weight:800; text-transform:uppercase;
+    letter-spacing:1px; color:var(--gold); margin-bottom:10px;
+  }
+  .detail-tests-table {
+    width:100%; border-collapse:collapse; font-size:.86rem;
+    border:1px solid var(--border); border-radius:10px; overflow:hidden;
+  }
+  .detail-tests-table thead th {
+    background:var(--bg-3); text-align:left; font-size:.62rem; font-weight:800;
+    text-transform:uppercase; letter-spacing:.8px; color:var(--text-3);
+    padding:8px 12px; border-bottom:1px solid var(--border);
+  }
+  .detail-tests-table tbody td {
+    padding:10px 12px; border-bottom:1px solid var(--border); color:var(--text-2);
+  }
+  .detail-tests-table tbody tr:last-child td { border-bottom:none; }
+  .detail-tests-table tbody tr:nth-child(even) { background:var(--surface); }
+  .detail-tests-table td.test-name { color:var(--text); font-weight:600; }
+  .detail-tests-table td.test-result { color:var(--gold); font-weight:700; font-family:'Consolas','Monaco',monospace; }
+  .detail-tests-table td.test-range { color:var(--text-2); font-size:.82rem; }
+
+    .detail-actions {
+    display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;
+    margin-top:22px; padding-top:20px; border-top:1px solid var(--border);
+  }
+  .btn-edit, .btn-print, .btn-delete {
+    padding:13px; border:none; border-radius:11px; font-size:.88rem; font-weight:800;
+    letter-spacing:.6px; text-transform:uppercase; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    transition:all .2s; font-family:inherit;
+  }
+  .btn-print {
+    background:linear-gradient(135deg, var(--blue), #1d4ed8);
+    color:#fff; box-shadow:0 6px 18px rgba(96,165,250,.35);
+  }
+  .btn-print:hover { box-shadow:0 10px 30px rgba(96,165,250,.55); transform:translateY(-2px); }
+  .btn-print:active { transform:translateY(0) scale(.97); }
+  .btn-print svg { width:15px; height:15px; stroke:currentColor; fill:none;
+    stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+	
+  .btn-edit {
+    background:linear-gradient(135deg, var(--gold), var(--gold-2));
+    color:#1a1a1f; box-shadow: var(--shadow-gold);
+  }
+  .btn-edit:hover { box-shadow:0 10px 30px rgba(255,193,7,.55); transform:translateY(-2px); }
+  .btn-delete {
+    background:linear-gradient(135deg, var(--accent), #a9050d);
+    color:#fff; box-shadow:0 6px 18px var(--accent-glow);
+  }
+  .btn-delete:hover { box-shadow:0 10px 30px rgba(229,9,20,.6); transform:translateY(-2px); }
+  .btn-edit:active, .btn-delete:active { transform:translateY(0) scale(.97); }
+  .btn-edit svg, .btn-delete svg {
+    width:15px; height:15px; stroke:currentColor; fill:none;
+    stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round;
+  }
+
+  /* CONFIRM DIALOG */
+  .confirm-overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,.72);
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    z-index:300; display:none; align-items:center; justify-content:center;
+    padding:20px; opacity:0; transition:opacity .2s;
+  }
+  .confirm-overlay.show { display:flex; opacity:1; }
+  .confirm-box {
+    background:var(--bg-2); border:1px solid var(--border-strong);
+    border-radius:16px; padding:24px; max-width:380px; width:100%;
+    box-shadow:var(--shadow); text-align:center;
+    animation:modalIn .28s cubic-bezier(.22,1,.36,1);
+  }
+  @keyframes modalIn {
+    from{opacity:0; transform:translateY(20px) scale(.97);}
+    to{opacity:1; transform:translateY(0) scale(1);}
+  }
+  .confirm-icon {
+    width:56px; height:56px; border-radius:50%;
+    background:rgba(229,9,20,.15); border:2px solid var(--accent);
+    margin:0 auto 14px; display:flex; align-items:center; justify-content:center;
+  }
+  .confirm-icon svg {
+    width:26px; height:26px; stroke:var(--accent); fill:none;
+    stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round;
+  }
+  .confirm-box h3 { font-size:1.1rem; font-weight:800; margin-bottom:6px; color:var(--text); }
+  .confirm-box p { font-size:.86rem; color:var(--text-2); margin-bottom:20px; line-height:1.5; }
+  .confirm-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .confirm-btn {
+    padding:12px; border-radius:10px; font-size:.85rem; font-weight:800;
+    text-transform:uppercase; letter-spacing:.5px; cursor:pointer; border:none;
+    font-family:inherit; transition:all .2s;
+  }
+  .confirm-btn.cancel { background:var(--surface); color:var(--text-2); border:1.5px solid var(--border); }
+  .confirm-btn.cancel:hover { background:var(--surface-2); color:var(--text); }
+  .confirm-btn.confirm {
+    background:linear-gradient(135deg, var(--accent), #a9050d); color:#fff;
+    box-shadow:0 6px 18px var(--accent-glow);
+  }
+  .confirm-btn.confirm:hover { box-shadow:0 8px 26px rgba(229,9,20,.6); }
+  .confirm-btn:disabled { opacity:.6; cursor:not-allowed; }
+
+  /* TOAST */
+  .toast {
+    position:fixed; bottom:24px; left:50%;
+    transform:translateX(-50%) translateY(120px);
+    background:var(--bg-3); color:var(--text); padding:13px 22px;
+    border-radius:12px; border:1px solid var(--border-strong);
+    box-shadow:var(--shadow); font-size:.88rem; font-weight:600;
+    z-index:9999; max-width:90vw; opacity:0;
+    transition: transform .35s cubic-bezier(.22,1,.36,1), opacity .3s;
+    pointer-events:none; display:flex; align-items:center; gap:8px;
+  }
+  .toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+  .toast.success { border-color:rgba(74,222,128,.5); color:var(--green); }
+  .toast.error   { border-color:rgba(255,107,107,.5); color:var(--red); }
+  .toast.gold    { border-color:var(--gold); color:var(--gold); }
+  .toast svg { width:18px; height:18px; flex-shrink:0; }
+
+  /* MOBILE */
+  @media (max-width:768px) {
+    .topbar { padding:0 14px; height:58px; gap:8px; }
+    .topbar-title { font-size:.92rem; }
+    .sync-badge { font-size:.6rem; padding:3px 7px; }
+    .page { padding:16px 12px 70px; }
+    .action-bar { gap:8px; }
+    .btn { padding:10px 13px; font-size:.8rem; }
+
+    .table-wrap { background:transparent; border:none; box-shadow:none; border-radius:0; }
+    .table-wrap table, .table-wrap thead, .table-wrap tbody,
+    .table-wrap tr, .table-wrap th, .table-wrap td { display:block; }
+    .table-wrap thead { display:none; }
+    .table-wrap tbody tr {
+      background:var(--bg-2); border:1px solid var(--border);
+      border-left:3px solid var(--gold); border-radius:12px;
+      padding:14px; margin-bottom:10px;
+      display:grid;
+      grid-template-columns:auto 1fr auto;
+      grid-template-areas:
+        "sr uid action"
+        "name name specimen"
+        "date date date";
+      gap:8px 12px; position:relative; box-shadow:var(--shadow-sm);
+    }
+    .table-wrap td { padding:0; display:flex; flex-direction:column; gap:2px; }
+    .table-wrap td::before {
+      content:attr(data-label); font-size:.6rem; font-weight:800;
+      text-transform:uppercase; letter-spacing:.8px; color:var(--gold); opacity:.85;
+    }
+    .table-wrap td.sr { grid-area:sr; }
+    .table-wrap td.sr::before { content:'SR.'; }
+    .table-wrap td.uid { grid-area:uid; text-align:right; font-size:.82rem; }
+    .table-wrap td.uid::before { content:'ID'; text-align:right; }
+    .table-wrap td.date { grid-area:date; font-size:.82rem; }
+    .table-wrap td.date::before { content:'DATE'; }
+    .table-wrap td.name {
+      grid-area:name; font-size:1rem; font-weight:700; padding:4px 0;
+      border-top:1px dashed var(--border); border-bottom:1px dashed var(--border);
+    }
+    .table-wrap td.name::before { content:'NAME'; padding-top:4px; }
+    .table-wrap td.specimen { grid-area:specimen; text-align:right; font-size:.85rem; }
+    .table-wrap td.specimen::before { text-align:right; }
+    .table-wrap td.action { grid-area:action; align-items:flex-end; }
+    .table-wrap td.action::before { content:''; display:none; }
+    .table-wrap td.action .btn-view { padding:7px 11px; font-size:.72rem; }
+
+    .form-grid { grid-template-columns:1fr 1fr; gap:12px 10px; }
+    .form-card { padding:20px 14px; border-radius:14px; }
+    .form-head h1 { font-size:1.25rem; }
+    .form-head p { font-size:.75rem; }
+    .form-actions { flex-direction:column-reverse; gap:8px; }
+    .btn-cancel { width:100%; }
+
+    /* Detail grid → 2 cols on mobile */
+    .detail-grid { grid-template-columns:1fr 1fr; gap:10px; }
+    .detail-card { padding:18px 14px; }
+    .detail-item { padding:11px 12px; }
+    .detail-item .val { font-size:.86rem; }
+        .detail-actions { gap:8px; }
+    .btn-edit, .btn-print, .btn-delete { padding:12px; font-size:.8rem; }
+
+    /* Mobile card view for tests */
+    .tests-card { padding:14px 12px; border-radius:14px; }
+    .tests-table { display:none; }
+
+    .test-card {
+      display:block;
+      background:var(--bg-3);
+      border:1px solid var(--border);
+      border-left:3px solid var(--gold);
+      border-radius:12px;
+      padding:12px;
+      margin-bottom:10px;
+      box-shadow:var(--shadow-sm);
+      position:relative;
+      animation:fadeIn .25s ease;
+    }
+    .test-card.hidden { display:none; }
+    .test-card .card-head {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:10px;
+      padding-bottom:8px;
+      border-bottom:1px dashed var(--border);
+    }
+    .test-card .card-title {
+      font-size:.72rem;
+      font-weight:800;
+      text-transform:uppercase;
+      letter-spacing:.8px;
+      color:var(--gold);
+    }
+    .test-card .remove-btn { width:30px; height:30px; }
+    .test-card .field-stack { display:flex; flex-direction:column; gap:8px; }
+    .test-card .stack-field label {
+      display:block;
+      font-size:.58rem;
+      font-weight:800;
+      text-transform:uppercase;
+      letter-spacing:.8px;
+      color:var(--text-3);
+      margin-bottom:3px;
+    }
+    .test-card .stack-field .combo,
+    .test-card .stack-field .input-wrap { position:relative; }
+    .test-card input {
+      width:100%;
+      background:var(--surface);
+      border:1.5px solid var(--border);
+      color:var(--text);
+      font-size:.9rem;
+      padding:10px 12px;
+      border-radius:9px;
+      outline:none;
+      font-family:inherit;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .test-card input::placeholder { color:var(--text-3); font-size:.82rem; }
+    .test-card input:focus {
+      border-color:var(--gold);
+      background:var(--surface-2);
+      box-shadow:0 0 0 3px var(--gold-glow);
+    }
+    .test-card .combo input { padding-right:34px; }
+  }
+  
+    /* ============================================================
+     SORT DROPDOWN (top-right action bar)
+     ============================================================ */
+  .sort-wrap {
+    margin-left: auto;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+  .sort-select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    padding: 11px 38px 11px 16px;
+    border-radius: 11px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: .86rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all .2s;
+    outline: none;
+    white-space: nowrap;
+  }
+  .sort-select:hover { background: var(--surface-2); border-color: var(--border-strong); }
+  .sort-select:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 4px var(--gold-glow);
+  }
+  .sort-wrap::after {
+    content: '';
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    width: 8px; height: 8px;
+    border-right: 2.5px solid var(--text-3);
+    border-bottom: 2.5px solid var(--text-3);
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+  }
+  .sort-select option { background: var(--bg-3); color: var(--text); }
+
+  @media (max-width: 768px) {
+    .sort-wrap { margin-left: 0; width: 100%; }
+    .sort-select { width: 100%; }
+  }
+
+  /* ============================================================
+     CUSTOM RANGE POPUP
+     ============================================================ */
+  .range-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 320;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    transition: opacity .2s;
+  }
+  .range-overlay.show { display: flex; opacity: 1; }
+  .range-box {
+    background: var(--bg-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    padding: 22px 24px;
+    width: 100%;
+    max-width: 860px;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow);
+    animation: modalIn .28s cubic-bezier(.22,1,.36,1);
+  }
+  .range-box h3 {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .range-box h3 .gold { color: var(--gold); }
+  .range-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+    margin-bottom: 14px;
+  }
+  .range-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1 1 180px;
+  }
+  .range-field label {
+    font-size: .66rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    color: var(--gold);
+  }
+  .range-field input {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: .88rem;
+    font-family: inherit;
+    outline: none;
+  }
+  .range-field input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 4px var(--gold-glow);
+  }
+  .range-btn {
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: none;
+    font-size: .82rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .2s;
+    white-space: nowrap;
+  }
+  .range-btn.apply {
+    background: linear-gradient(135deg, var(--gold), var(--gold-2));
+    color: #1a1a1f;
+    box-shadow: var(--shadow-gold);
+  }
+  .range-btn.apply:hover { box-shadow: 0 8px 24px rgba(255,193,7,.5); }
+  .range-btn.cancel {
+    background: var(--surface);
+    color: var(--text-2);
+    border: 1.5px solid var(--border);
+  }
+  .range-btn.cancel:hover { background: var(--surface-2); color: var(--text); }
+
+  .range-table-wrap {
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    flex: 1;
+    min-height: 120px;
+  }
+  .range-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .84rem;
+  }
+  .range-table thead th {
+    position: sticky; top: 0;
+    background: var(--bg-3);
+    color: var(--gold);
+    text-align: left;
+    padding: 10px 12px;
+    font-size: .68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    border-bottom: 1px solid var(--border-strong);
+    white-space: nowrap;
+  }
+  .range-table tbody td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-2);
+    vertical-align: middle;
+  }
+  .range-table tbody tr:last-child td { border-bottom: none; }
+  .range-table tbody tr:nth-child(even) td { background: var(--surface); }
+  .range-table td.r-sr { text-align: center; font-weight: 800; color: var(--red); }
+  .range-table td.r-test { color: var(--text); font-weight: 600; }
+  .range-table td.r-result {
+    color: var(--gold);
+    font-weight: 800;
+    font-family: 'Consolas','Monaco',monospace;
+  }
+  .range-table td.r-range { color: var(--text-2); }
+  .range-table td.r-patient { font-size: .76rem; color: var(--text-3); }
+  .range-empty {
+    text-align: center;
+    padding: 30px 16px;
+    color: var(--text-3);
+    font-size: .86rem;
+  }
+  .range-meta {
+    margin-top: 10px;
+    font-size: .76rem;
+    color: var(--text-3);
+    text-align: right;
+  }
+  
+    /* ============================================================
+     HIDE SCROLLBARS GLOBALLY (scrolling still works)
+     ============================================================ */
+  /* Firefox */
+  * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  /* Chrome, Edge, Safari */
+  *::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+    background: transparent;
+  }
+  *::-webkit-scrollbar-track { background: transparent; }
+  *::-webkit-scrollbar-thumb { background: transparent; border: none; }
+  *::-webkit-scrollbar-thumb:hover { background: transparent; }
+
+  /* Ensure html/body themselves don't show a bar */
+  html, body {
+    overflow-y: auto;
+    overflow-x: hidden;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+  }
+  
+    /* ============================================================
+     BUTTON SPINNER STATES (Edit / Print / Delete)
+     ============================================================ */
+  .btn-edit, .btn-print, .btn-delete {
+    position: relative;
+    transition: all .2s;
+  }
+  .btn-edit.loading,
+  .btn-print.loading,
+  .btn-delete.loading {
+    pointer-events: none;
+    opacity: 0.85;
+    color: transparent !important;
+  }
+  .btn-edit.loading svg,
+  .btn-print.loading svg,
+  .btn-delete.loading svg {
+    opacity: 0;
+  }
+  .btn-edit.loading::after,
+  .btn-print.loading::after,
+  .btn-delete.loading::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 16px; height: 16px;
+    margin: -8px 0 0 -8px;
+    border: 2.5px solid rgba(255,255,255,.35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: btnSpin .7s linear infinite;
+  }
+  /* Edit button has gold background → dark spinner for contrast */
+  .btn-edit.loading::after {
+    border-color: rgba(0,0,0,.25);
+    border-top-color: #1a1a1f;
+  }
+  @keyframes btnSpin {
+    to { transform: rotate(360deg); }
+  }
+
+  @media (max-width:380px) {
+    .btn { padding:9px 11px; font-size:.75rem; }
+    .topbar-title { font-size:.85rem; }
+    .form-grid { gap:10px 8px; }
+    .detail-grid { gap:8px; }
+    .detail-item { padding:10px; }
+    .detail-item .lbl { font-size:.58rem; }
+    .detail-item .val { font-size:.82rem; }
+  }
+  .btn-edit, .btn-print, .btn-delete { font-size:.72rem; padding:10px 6px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
+  }
+</style>
+<!-- ============ AUTH GUARD (runs before paint) ============ -->
+<script>
+(function guard() {
+  'use strict';
+  document.documentElement.style.visibility = 'hidden';
+
+  const AUTH_KEY = 'rdc_doctor_auth_v1';
+  const REMEMBER_DAYS = 10;
+  const MS_PER_DAY = 24 * 60 * 60 * 1000;
+  const LOGIN_PAGE = 'index.html';
+
+  function redirectToLogin() {
+    try { window.location.replace(LOGIN_PAGE); }
+    catch (_) { window.location.href = LOGIN_PAGE; }
+  }
+
+  let valid = false;
+
+  try {
+    const remRaw = localStorage.getItem(AUTH_KEY);
+    if (remRaw) {
+      try {
+        const r = JSON.parse(remRaw);
+        if (r && r.authed === true) {
+          const age = Date.now() - (Number(r.ts) || 0);
+          if (age >= 0 && age < REMEMBER_DAYS * MS_PER_DAY) valid = true;
+          else localStorage.removeItem(AUTH_KEY);
+        } else {
+          localStorage.removeItem(AUTH_KEY);
+        }
+      } catch (_) { localStorage.removeItem(AUTH_KEY); }
+    }
+
+    if (!valid) {
+      const sesRaw = sessionStorage.getItem(AUTH_KEY);
+      if (sesRaw) {
+        try {
+          const s = JSON.parse(sesRaw);
+          if (s && s.authed === true) valid = true;
+          else sessionStorage.removeItem(AUTH_KEY);
+        } catch (_) { sessionStorage.removeItem(AUTH_KEY); }
+      }
+    }
+  } catch (_) { valid = false; }
+
+  if (!valid) { redirectToLogin(); return; }
+  document.documentElement.style.visibility = 'visible';
+})();
+</script>
+
+</head>
+<body>
+
+<!-- ============ TOPBAR ============ -->
+<div class="topbar">
+  <button class="back-btn" onclick="location.href='Main.html'" aria-label="Back">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <div class="topbar-title">Lab<span class="accent">Reports</span><span class="gold-dot"></span>Records</div>
+  <span class="sync-badge" id="syncBadge" title="Data sync status">
+    <span class="dot"></span>
+    <span id="syncText">Live</span>
+  </span>
+</div>
+
+<div class="page">
+
+  <!-- ============ LIST VIEW ============ -->
+  <div class="view active" id="viewList">
+        <div class="action-bar">
+      <button class="btn btn-primary" id="addBtn">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Record
+      </button>
+      <button class="btn" id="refreshBtn">
+        <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        Refresh
+      </button>
+      <div class="sort-wrap">
+        <select class="sort-select" id="sortSelect" aria-label="Sort reports by date">
+          <option value="all">Sort · All</option>
+          <option value="today">Today</option>
+          <option value="yesterday">Yesterday</option>
+          <option value="dayBefore">Day after Yesterday</option>
+          <option value="thisWeek">This Week</option>
+          <option value="last7">Last 7 Days</option>
+          <option value="thisMonth">This Month</option>
+          <option value="last30">Last 30 Days</option>
+          <option value="custom">Custom Range…</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="search-wrap" id="searchWrap">
+      <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="searchInput" placeholder="Search by name, unique id, specimen or doctor…" autocomplete="off">
+      <button class="search-clear" id="searchClear" aria-label="Clear search">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="table-wrap">
+      <div id="tableContent">
+        <div class="loading-state">
+          <div class="loader"></div>
+          <p>Loading reports…</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ FORM VIEW (Add + Edit) ============ -->
+  <div class="view" id="viewForm">
+    <div class="form-head">
+      <button class="form-back" id="formBackBtn" aria-label="Back">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div>
+        <h1 id="formTitle">Add <span class="gold">Report</span></h1>
+        <p id="formSubtitle">Fill patient details &amp; tests</p>
+      </div>
+    </div>
+
+    <div class="form-card" id="formCard">
+      <form id="reportForm" autocomplete="off" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label>Sr. No</label>
+            <div class="input-wrap">
+              <input type="text" id="srNoInput" placeholder="Auto" readonly>
+            </div>
+          </div>
+
+          <!-- Unique ID — NEW -->
+          <div class="field">
+            <label>Unique Id</label>
+            <div class="input-wrap uid">
+              <input type="text" id="uniqueIdInput" placeholder="Auto-generated" readonly maxlength="6">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Name</label>
+            <div class="combo" id="comboName">
+              <input type="text" id="nameInput" placeholder="Type or pick a name…" autocomplete="off" spellcheck="false">
+              <svg class="combo-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+              <div class="combo-list" id="nameList"></div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Age</label>
+            <div class="input-wrap">
+              <input type="number" id="ageInput" placeholder="e.g. 34" min="0" max="150" inputmode="numeric">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Sex</label>
+            <div class="input-wrap">
+              <select id="sexInput">
+                <option value="">Select…</option>
+                <option>Male</option>
+                <option>Female</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Specimen</label>
+            <div class="input-wrap">
+              <input type="text" id="specimenInput" placeholder="e.g. Blood, Urine">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Referred by Doctor</label>
+            <div class="input-wrap">
+              <input type="text" id="doctorInput" placeholder="Dr. …">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Date</label>
+            <div class="input-wrap">
+              <input type="date" id="dateInput">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Time</label>
+            <div class="input-wrap">
+              <input type="time" id="timeInput" step="60">
+            </div>
+          </div>
+        </div>
+
+        <div class="tests-card">
+          <h2>
+            Tests
+            <span class="badge" id="testCounter">1 of 20</span>
+          </h2>
+
+          <table class="tests-table">
+            <thead>
+              <tr>
+                <th style="width:32px">#</th>
+                <th style="width:32%">Test</th>
+                <th style="width:24%">Result</th>
+                <th style="width:32%">Normal Range</th>
+                <th style="width:36px"></th>
+              </tr>
+            </thead>
+            <tbody id="testsBody"></tbody>
+          </table>
+
+          <div id="testsCards"></div>
+
+          <div class="tests-actions">
+            <button type="button" id="addRowBtn" class="btn" style="background:var(--surface);border:1.5px solid var(--border);">
+              <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Add New
+            </button>
+            <span class="counter" id="testCounterInline">1 of 20 visible</span>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" id="formCancelBtn">Cancel</button>
+          <button type="submit" class="btn-submit" id="submitBtn">
+            <span class="btn-label">Save Report</span>
+            <span class="spinner"></span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- ============ CUSTOM RANGE POPUP ============ -->
+<div class="range-overlay" id="rangeDialog">
+  <div class="range-box">
+    <h3>📅 Custom <span class="gold">Range</span></h3>
+
+    <div class="range-form">
+      <div class="range-field">
+        <label>From Date</label>
+        <input type="date" id="rangeFrom">
+      </div>
+      <div class="range-field">
+        <label>To Date</label>
+        <input type="date" id="rangeTo">
+      </div>
+      <button type="button" class="range-btn apply" id="rangeApply">Show</button>
+      <button type="button" class="range-btn cancel" id="rangeClose">Close</button>
+    </div>
+
+    <div class="range-table-wrap">
+      <table class="range-table">
+        <thead>
+          <tr>
+            <th style="width:48px;">Sr. No</th>
+            <th>Test</th>
+            <th>Result</th>
+            <th>Normal Range</th>
+            <th>Patient</th>
+          </tr>
+        </thead>
+        <tbody id="rangeTableBody">
+          <tr><td colspan="5" class="range-empty">Choose a date range and click <b>Show</b>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="range-meta" id="rangeMeta"></div>
+  </div>
+</div>
+
+  <!-- ============ DETAIL VIEW ============ -->
+  <div class="view" id="viewDetail">
+    <div class="form-head">
+      <button class="form-back" id="detailBackBtn" aria-label="Back">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div>
+        <h1>Report <span class="gold">Details</span></h1>
+        <p>Review, edit or delete this report</p>
+      </div>
+    </div>
+    <div class="detail-card">
+      <div class="detail-grid" id="detailGrid"></div>
+      <div class="detail-tests" id="detailTests"></div>
+            <div class="detail-actions">
+        <button class="btn-edit" id="editBtn">
+          <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Edit Report
+        </button>
+        <button class="btn-print" id="printBtn">
+          <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Print Report
+        </button>
+        <button class="btn-delete" id="deleteBtn">
+          <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          Delete Report
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============ CONFIRM DIALOG ============ -->
+<div class="confirm-overlay" id="confirmDialog">
+  <div class="confirm-box">
+    <div class="confirm-icon">
+      <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+    </div>
+    <h3>Delete this report?</h3>
+    <p>This action cannot be undone. The row will be removed from Google Sheets and Sr. No will be re-numbered automatically.</p>
+    <div class="confirm-actions">
+      <button class="confirm-btn cancel" id="confirmCancel">Cancel</button>
+      <button class="confirm-btn confirm" id="confirmDelete">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TOAST ============ -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   CONFIG
+   ============================================================ */
+const CONFIG = {
+  API_URL: 'https://script.google.com/macros/s/AKfycbzpL75gSWIv6RmOjK1ZVEtersbpemKpGpfzPFM9NG_deqXCmYBOunsAVJZoRiEHSnlM/exec',
+  SPREADSHEET_ID: '1u2YkqTdHG495UlRYmOn4RbpOUuS-oIJp5EUT2l_nX8Y',
+  REPORT_SHEET: 'Report',
+  DETAILS_SHEET: 'Details',
+  THEME_KEY: 'rdc_theme',
+  REPORT_CACHE_KEY: 'lab_report_cache_v1',
+  DETAILS_CACHE_KEY: 'lab_details_cache_v1',
+  CACHE_TTL: 3 * 60 * 1000,
+  BACKGROUND_REFRESH_MS: 20000,
+  IDLE_REFRESH_MS: 60000,
+  MAX_TESTS: 20,
+  UNIQUE_ID_LENGTH: 6
+};
+
+/* ============================================================
+   DOM
+   ============================================================ */
+const $ = (id) => document.getElementById(id);
+
+const viewList   = $('viewList');
+const viewForm   = $('viewForm');
+const viewDetail = $('viewDetail');
+
+const tableContent = $('tableContent');
+const searchWrap   = $('searchWrap');
+const searchInput  = $('searchInput');
+const searchClear  = $('searchClear');
+
+const form         = $('reportForm');
+const formTitle    = $('formTitle');
+const formSubtitle = $('formSubtitle');
+const formCard     = $('formCard');
+const srNoInput    = $('srNoInput');
+const uniqueIdInput= $('uniqueIdInput');
+const nameInput    = $('nameInput');
+const ageInput     = $('ageInput');
+const sexInput     = $('sexInput');
+const specimenInput= $('specimenInput');
+const doctorInput  = $('doctorInput');
+const dateInput    = $('dateInput');
+const timeInput    = $('timeInput');
+const submitBtn    = $('submitBtn');
+
+const detailGrid   = $('detailGrid');
+const detailTests  = $('detailTests');
+const editBtn      = $('editBtn');
+const printBtn     = $('printBtn');
+const deleteBtn    = $('deleteBtn');
+
+const confirmDialog = $('confirmDialog');
+const confirmCancel = $('confirmCancel');
+const confirmDelete = $('confirmDelete');
+
+const syncBadge = $('syncBadge');
+const syncText  = $('syncText');
+const toast     = $('toast');
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let reports = [];
+let detailsCache = { names: [], ranges: [] };
+let visibleTests = 1;
+let currentView = 'list';
+let currentDetailItem = null;
+let pendingDeleteItem = null;
+let highlightedNameIdx = -1;
+let highlightedRangeIdx = {};
+let bgTimer = null;
+let lastFetchHash = '';
+
+/* Edit mode */
+let formMode = 'add';
+let editingItem = null;
+let editingFromDetail = false;
+
+/* ============================================================
+   THEME — controlled from Main.html → Setting
+   Reads the shared 'rdc_theme' key; falls back to system theme.
+   No top-right toggle button here.
+   ============================================================ */
+function getSystemTheme() {
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+}
+
+function initTheme() {
+  let saved = null;
+  try { saved = localStorage.getItem(CONFIG.THEME_KEY); } catch (_) {}
+  applyTheme(saved === 'dark' || saved === 'light' ? saved : getSystemTheme());
+}
+initTheme();
+
+// React to changes made in Main.html (or another tab) via storage event
+window.addEventListener('storage', (e) => {
+  if (e.key === CONFIG.THEME_KEY) {
+    const v = e.newValue;
+    applyTheme(v === 'dark' || v === 'light' ? v : getSystemTheme());
+  }
+});
+
+// React to OS theme changes when no manual override is set
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+  let saved = null;
+  try { saved = localStorage.getItem(CONFIG.THEME_KEY); } catch (_) {}
+  if (!saved) applyTheme(e.matches ? 'dark' : 'light');
+});
+
+// Optional: re-read when the tab regains focus (covers cases where storage event is missed)
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    let saved = null;
+    try { saved = localStorage.getItem(CONFIG.THEME_KEY); } catch (_) {}
+    applyTheme(saved === 'dark' || saved === 'light' ? saved : getSystemTheme());
+  }
+});
+
+
+/* ============================================================
+   AUTH RE-CHECK PERIODICALLY (every 60s + on tab focus)
+   ============================================================ */
+function recheckAuth() {
+  const AUTH_KEY = 'rdc_doctor_auth_v1';
+  const REMEMBER_DAYS = 10;
+  const MS_PER_DAY = 24 * 60 * 60 * 1000;
+  let valid = false;
+  try {
+    const rem = localStorage.getItem(AUTH_KEY);
+    if (rem) {
+      const r = JSON.parse(rem);
+      if (r && r.authed === true) {
+        const age = Date.now() - (Number(r.ts) || 0);
+        if (age >= 0 && age < REMEMBER_DAYS * MS_PER_DAY) valid = true;
+        else localStorage.removeItem(AUTH_KEY);
+      } else localStorage.removeItem(AUTH_KEY);
+    }
+    if (!valid) {
+      const ses = sessionStorage.getItem(AUTH_KEY);
+      if (ses) {
+        const s = JSON.parse(ses);
+        if (s && s.authed === true) valid = true;
+      }
+    }
+  } catch (_) {}
+  if (!valid) window.location.replace('index.html');
+}
+setInterval(recheckAuth, 60000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') recheckAuth();
+});
+
+/* ============================================================
+   TOAST / SYNC
+   ============================================================ */
+let toastTimer;
+function showToast(msg, type = 'success') {
+  clearTimeout(toastTimer);
+  const icon = type === 'error'
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  toast.innerHTML = icon + '<span>' + msg + '</span>';
+  toast.className = 'toast show ' + type;
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+}
+function setSyncState(state, text) {
+  syncBadge.classList.remove('syncing', 'error');
+  if (state === 'syncing') syncBadge.classList.add('syncing');
+  else if (state === 'error') syncBadge.classList.add('error');
+  syncText.textContent = text;
+}
+
+/* ============================================================
+   VIEW SWITCHER
+   ============================================================ */
+function switchView(name) {
+  currentView = name;
+  viewList.classList.toggle('active', name === 'list');
+  viewForm.classList.toggle('active', name === 'form');
+  viewDetail.classList.toggle('active', name === 'detail');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+$('formBackBtn').addEventListener('click', () => {
+  if (formMode === 'edit' && editingFromDetail) {
+    switchView('detail');
+    resetFormMode();
+  } else {
+    switchView('list');
+    resetFormMode();
+  }
+});
+$('formCancelBtn').addEventListener('click', () => {
+  if (formMode === 'edit' && editingFromDetail) {
+    switchView('detail');
+    resetFormMode();
+  } else {
+    switchView('list');
+    resetFormMode();
+  }
+});
+$('detailBackBtn').addEventListener('click', () => switchView('list'));
+
+/* ============================================================
+   DATE HELPERS
+   ============================================================ */
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function formatDateDDMonYY(dateStr) {
+  if (!dateStr) return '';
+  const s = String(dateStr).trim();
+  const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (iso) {
+    const [, y, mo, d] = iso;
+    if (y === '1899') return ''; // Guard against time-only base date
+    return `${d}-${MONTHS[parseInt(mo,10)-1]}-${y.slice(-2)}`;
+  }
+  if (/^\d{2}-[A-Za-z]{3}-\d{2}$/.test(s)) return s;
+  const dm = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+  if (dm) {
+    return `${String(dm[1]).padStart(2,'0')}-${MONTHS[parseInt(dm[2],10)-1]}-${dm[3].slice(-2)}`;
+  }
+  const d = new Date(s);
+  if (!isNaN(d)) {
+    if (d.getFullYear() === 1899) return '';
+    return `${String(d.getDate()).padStart(2,'0')}-${MONTHS[d.getMonth()]}-${String(d.getFullYear()).slice(-2)}`;
+  }
+  return '';
+}
+
+function toISOForInput(dateStr) {
+  if (!dateStr) return '';
+  if (/^\d{4}-\d{2}-\d{2}/.test(dateStr)) {
+    if (dateStr.slice(0, 4) === '1899') return '';
+    return dateStr.slice(0, 10);
+  }
+  const m = String(dateStr).trim().match(/^(\d{2})-([A-Za-z]{3})-(\d{2})$/);
+  if (m) {
+    const monIdx = MONTHS.findIndex(x => x.toLowerCase() === m[2].toLowerCase());
+    if (monIdx >= 0) return `20${m[3]}-${String(monIdx+1).padStart(2,'0')}-${m[1]}`;
+  }
+  const d = new Date(dateStr);
+  if (!isNaN(d) && d.getFullYear() !== 1899) return d.toISOString().slice(0, 10);
+  return '';
+}
+
+function todayISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+    function formatToDDMMYYYY(dateInput) {
+        if (!dateInput || dateInput === '') return '—';
+
+        try {
+            // ✅ Reject the Google Sheets "time-only" null date (1899-12-30)
+            if (typeof dateInput === 'string') {
+                const s = dateInput.trim();
+                if (s === '30/12/1899' || s.startsWith('1899-12-30') || s.startsWith('12/30/1899')) {
+                    return '—';
+                }
+            }
+
+            if (typeof dateInput === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateInput)) {
+                if (isValidDateYYYYMMDD(dateInput)) {
+                    const [year, month, day] = dateInput.split('-');
+                    if (year === '1899' && month === '12' && day === '30') return '—';
+                    return `${day}/${month}/${year}`;
+                }
+                return '—';
+            }
+
+            if (typeof dateInput === 'string' && /^\d{2}\/\d{2}\/\d{4}$/.test(dateInput)) {
+                const [day, month, year] = dateInput.split('/');
+                if (year === '1899' && month === '12' && day === '30') return '—';
+                const testDate = new Date(year, month - 1, day);
+                if (testDate.getFullYear() == year &&
+                    testDate.getMonth() == month - 1 &&
+                    testDate.getDate() == day) {
+                    return dateInput;
+                }
+                return '—';
+            }
+
+            const dateObj = new Date(dateInput);
+            if (!isNaN(dateObj.getTime())) {
+                // ✅ Guard against the 1899 epoch arriving as a Date object
+                if (dateObj.getFullYear() === 1899 &&
+                    dateObj.getMonth() === 11 &&
+                    dateObj.getDate() === 30) {
+                    return '—';
+                }
+                const year = dateObj.getFullYear();
+                const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+                const day = String(dateObj.getDate()).padStart(2, '0');
+                return `${day}/${month}/${year}`;
+            }
+
+            return '—';
+        } catch (error) {
+            console.error('Date display formatting error:', error);
+            return '—';
+        }
+    }
+	
+	    /* ======================== TIME FORMATTER ======================== */
+    function formatDisplayTime(timeInput) {
+        if (!timeInput || timeInput === '') return '—';
+
+        const s = String(timeInput).trim();
+
+        // Already "4:30 PM" or "4.30 PM"
+        if (/^\d{1,2}[.:]\d{2}\s*(AM|PM)$/i.test(s)) return s;
+
+        // "HH:mm" 24-hour form
+        if (/^\d{1,2}:\d{2}$/.test(s)) {
+            const [h, m] = s.split(':').map(Number);
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            const hr = h % 12 || 12;
+            return `${hr}.${String(m).padStart(2, '0')} ${ampm}`;
+        }
+
+        // Date object / ISO string → extract time part
+        const d = new Date(s);
+        if (!isNaN(d.getTime())) {
+            // Reject 1899 epoch (time-only cell that slipped through)
+            const h = d.getHours();
+            const m = d.getMinutes();
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            const hr = h % 12 || 12;
+            return `${hr}.${String(m).padStart(2, '0')} ${ampm}`;
+        }
+
+        return '—';
+    }
+
+    /* Helper: is this header a time field? */
+    function isTimeField(fieldName) {
+        return /time/i.test(fieldName || '');
+    }
+	
+     /* ============================================================
+   BUTTON LOADING HELPER
+   ============================================================ */
+function setBtnLoading(btn, isLoading) {
+  if (!btn) return;
+  if (isLoading) {
+    btn.classList.add('loading');
+    btn.disabled = true;
+  } else {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+  }
+}
+
+/* ============================================================
+   ULTIMATE TIME FIX (Bypasses all Date parsing)
+   ============================================================ */
+
+function convertToDisplayTime(timeVal) {
+    if (!timeVal) return '';
+    
+    // Force it to a string. If it's a Date object, this gives us the ISO string.
+    let str = String(timeVal).trim();
+    
+    // 1. Handle the Google Sheets ISO string (e.g., "1899-12-30T16:30:00.000Z")
+    // We split by 'T' and just grab the "16:30" part.
+    if (str.includes('T')) {
+        const timePart = str.split('T')[1]; 
+        if (timePart) {
+            const parts = timePart.split(':');
+            let h = parseInt(parts[0], 10);
+            let m = parseInt(parts[1], 10);
+            
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            let displayHour = h % 12;
+            if (displayHour === 0) displayHour = 12;
+            
+            // Formats exactly as "04:30 PM"
+            return `${String(displayHour).padStart(2, '0')}:${String(m).padStart(2, '0')} ${ampm}`;
+        }
+    }
+
+    // 2. Handle stringified Date object that has the 1899 date but no 'T'
+    if (str.includes('1899')) {
+        // Match the HH:mm part
+        const match = str.match(/(\d{2}):(\d{2})/);
+        if (match) {
+            let h = parseInt(match[1], 10);
+            let m = parseInt(match[2], 10);
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            let displayHour = h % 12;
+            if (displayHour === 0) displayHour = 12;
+            return `${String(displayHour).padStart(2, '0')}:${String(m).padStart(2, '0')} ${ampm}`;
+        }
+    }
+    
+    // 3. Handle serial float (0.6875)
+    if (/^\d+(\.\d+)?$/.test(str)) {
+        const f = parseFloat(str);
+        if (f >= 0 && f < 1) {
+            const totalMin = Math.round(f * 24 * 60);
+            let h = Math.floor(totalMin / 60);
+            let m = totalMin % 60;
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            let displayHour = h % 12;
+            if (displayHour === 0) displayHour = 12;
+            return `${String(displayHour).padStart(2, '0')}:${String(m).padStart(2, '0')} ${ampm}`;
+        }
+    }
+
+    // 4. Handle standard 24h string "16:30"
+    let match24 = str.match(/^(\d{1,2})[.:](\d{2})$/);
+    if (match24) {
+        let h = parseInt(match24[1], 10);
+        let m = parseInt(match24[2], 10);
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        let displayHour = h % 12;
+        if (displayHour === 0) displayHour = 12;
+        return `${String(displayHour).padStart(2, '0')}:${String(m).padStart(2, '0')} ${ampm}`;
+    }
+
+    // 5. Handle standard 12h string "4:30 PM"
+    let match12 = str.match(/^(\d{1,2})[.:](\d{2})\s*(AM|PM)$/i);
+    if (match12) {
+        return `${String(match12[1]).padStart(2, '0')}:${String(match12[2]).padStart(2, '0')} ${match12[3].toUpperCase()}`;
+    }
+
+    // If all else fails, return the string
+    return str;
+}
+
+function convertToTimeInput(timeStr) {
+    if (!timeStr) return '';
+    const displayStr = convertToDisplayTime(timeStr);
+    
+    let match = displayStr.match(/(\d+)[.:](\d+)\s*(AM|PM)/i);
+    if (match) {
+        let hour = parseInt(match[1]);
+        let minute = parseInt(match[2]);
+        let isPM = match[3].toUpperCase() === 'PM';
+        
+        if (isPM && hour !== 12) hour += 12;
+        if (!isPM && hour === 12) hour = 0;
+        
+        return `${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}`;
+    }
+    if (displayStr.match(/^\d{1,2}:\d{2}$/)) return displayStr;
+    return '';
+}
+
+function nowHHMM24() {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+
+/* ============================================================
+   SORT + CUSTOM RANGE
+   ============================================================ */
+const sortSelect   = $('sortSelect');
+const rangeDialog  = $('rangeDialog');
+const rangeFrom    = $('rangeFrom');
+const rangeTo      = $('rangeTo');
+const rangeApply   = $('rangeApply');
+const rangeClose   = $('rangeClose');
+const rangeTableBody = $('rangeTableBody');
+const rangeMeta    = $('rangeMeta');
+
+/* Normalise a report's date string ("15-Dec-25" / "15/12/2025" / ISO) → Date */
+function parseReportDate(str) {
+  if (!str) return null;
+  const s = String(str).trim();
+
+  // DD-MMM-YY  (e.g. 15-Dec-25)
+  const m1 = s.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{2,4})$/);
+  if (m1) {
+    const monIdx = MONTHS.findIndex(x => x.toLowerCase() === m1[2].toLowerCase());
+    if (monIdx >= 0) {
+      const y = m1[3].length === 2 ? 2000 + Number(m1[3]) : Number(m1[3]);
+      return new Date(y, monIdx, Number(m1[1]));
+    }
+  }
+
+  // DD/MM/YYYY
+  const m2 = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (m2) return new Date(Number(m2[3]), Number(m2[2]) - 1, Number(m2[1]));
+
+  // YYYY-MM-DD (ISO)
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
+    if (s.slice(0, 4) === '1899') return null;
+    const d = new Date(s);
+    return isNaN(d) ? null : d;
+  }
+
+  const d = new Date(s);
+  return isNaN(d) || d.getFullYear() === 1899 ? null : d;
+}
+
+function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+
+/* Resolve a sort option → { from, to } Date range (inclusive) */
+function resolveSortRange(value) {
+  const now = startOfDay(new Date());
+  const day = 24 * 60 * 60 * 1000;
+
+  switch (value) {
+    case 'today':
+      return { from: now, to: addDays(now, 1) };
+    case 'yesterday': {
+      const y = addDays(now, -1);
+      return { from: y, to: now };
+    }
+    case 'dayBefore': {
+      const d = addDays(now, -2);
+      return { from: d, to: addDays(now, -1) };
+    }
+    case 'thisWeek': {
+      // Week starts Monday
+      const dow = now.getDay(); // 0=Sun
+      const mondayOffset = dow === 0 ? -6 : 1 - dow;
+      const from = addDays(now, mondayOffset);
+      return { from, to: addDays(now, 1) };
+    }
+    case 'last7':
+      return { from: addDays(now, -6), to: addDays(now, 1) };
+    case 'thisMonth':
+      return { from: new Date(now.getFullYear(), now.getMonth(), 1), to: addDays(now, 1) };
+    case 'last30':
+      return { from: addDays(now, -29), to: addDays(now, 1) };
+    default:
+      return null;
+  }
+}
+
+/* Apply a date range filter to the list view */
+function applySortFilter() {
+  const val = sortSelect.value;
+  if (val === 'all') {
+    renderTable();
+    return;
+  }
+  if (val === 'custom') {
+    openRangeDialog();
+    return;
+  }
+  const range = resolveSortRange(val);
+  if (!range) { renderTable(); return; }
+
+  const filtered = reports.filter(r => {
+    const d = parseReportDate(r.date);
+    if (!d) return false;
+    return d >= range.from && d < range.to;
+  });
+
+  renderFilteredList(filtered, sortLabelFor(val));
+  // Reset dropdown to "All" after applying? No — keep it selected so user sees active filter
+}
+
+function sortLabelFor(v) {
+  return ({
+    today: 'Today',
+    yesterday: 'Yesterday',
+    dayBefore: 'Day after Yesterday',
+    thisWeek: 'This Week',
+    last7: 'Last 7 Days',
+    thisMonth: 'This Month',
+    last30: 'Last 30 Days'
+  })[v] || 'All';
+}
+
+/* Render the list with an arbitrary filtered array */
+function renderFilteredList(list, label) {
+  const q = searchInput.value.trim().toLowerCase();
+  let rows = list.slice();
+  if (q) {
+    rows = rows.filter(r =>
+      r.name.toLowerCase().includes(q) ||
+      r.uniqueId.toLowerCase().includes(q) ||
+      r.specimen.toLowerCase().includes(q) ||
+      r.doctor.toLowerCase().includes(q) ||
+      String(r.sr).toLowerCase().includes(q)
+    );
+  }
+  if (!rows.length) {
+    tableContent.innerHTML = `<div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+      </svg>
+      <h3>No reports for ${escapeHtml(label)}</h3>
+      <p>Try another range or reset to "All"</p>
+    </div>`;
+    return;
+  }
+
+  const html = rows.map(r => `
+    <tr data-row="${r.rowIndex}">
+      <td class="sr" data-label="Sr. No">${escapeHtml(r.sr)}</td>
+      <td class="uid" data-label="Unique Id">${escapeHtml(r.uniqueId || '—')}</td>
+      <td class="date" data-label="Date">${escapeHtml(r.date || '—')}</td>
+      <td class="name" data-label="Name">${escapeHtml(r.name || '—')}</td>
+      <td class="specimen" data-label="Specimen">${escapeHtml(r.specimen || '—')}</td>
+      <td class="action center" data-label="Action">
+        <button class="btn-view" data-row="${r.rowIndex}">
+          <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          View
+        </button>
+      </td>
+    </tr>
+  `).join('');
+
+  tableContent.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Sr. No</th><th>Unique Id</th><th>Date</th><th>Name</th><th>Specimen</th>
+          <th class="center">Action</th>
+        </tr>
+      </thead>
+      <tbody>${html}</tbody>
+    </table>
+  `;
+
+  tableContent.querySelectorAll('.btn-view').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const rowIndex = Number(btn.dataset.row);
+      const item = reports.find(x => x.rowIndex === rowIndex);
+      if (item) openDetail(item);
+    });
+  });
+}
+
+/* Re-run sort when search changes (keeps active filter) */
+sortSelect.addEventListener('change', () => {
+  if (sortSelect.value === 'custom') {
+    openRangeDialog();
+  } else {
+    applySortFilter();
+  }
+});
+
+/* ============================================================
+   CUSTOM RANGE DIALOG
+   ============================================================ */
+function openRangeDialog() {
+  // Default to last 7 days
+  const today = new Date();
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  rangeFrom.value = iso(addDays(today, -6));
+  rangeTo.value   = iso(today);
+  rangeDialog.classList.add('show');
+  renderCustomRangeTable();
+}
+
+function closeRangeDialog(resetSelect = true) {
+  rangeDialog.classList.remove('show');
+  if (resetSelect && sortSelect.value === 'custom') {
+    sortSelect.value = 'all';
+    renderTable();
+  }
+}
+
+function renderCustomRangeTable() {
+  const fromStr = rangeFrom.value;
+  const toStr   = rangeTo.value;
+
+  if (!fromStr || !toStr) {
+    rangeTableBody.innerHTML = `<tr><td colspan="5" class="range-empty">Select both From and To dates.</td></tr>`;
+    rangeMeta.textContent = '';
+    return;
+  }
+
+  const from = new Date(fromStr + 'T00:00:00');
+  const to   = new Date(toStr + 'T23:59:59');
+
+  if (to < from) {
+    rangeTableBody.innerHTML = `<tr><td colspan="5" class="range-empty">"To Date" must be after "From Date".</td></tr>`;
+    rangeMeta.textContent = '';
+    return;
+  }
+
+  // Collect all test rows across reports in range, with serial numbering
+  const rows = [];
+  let sr = 1;
+
+  reports.forEach(r => {
+    const d = parseReportDate(r.date);
+    if (!d) return;
+    if (d >= from && d <= to) {
+      const patientLabel = `${r.name || '—'} · ${r.uniqueId || '—'}`;
+      (r.tests || []).forEach(t => {
+        if (t.test || t.result || t.range) {
+          rows.push({
+            sr: sr++,
+            test: t.test || '—',
+            result: t.result || '—',
+            range: t.range || '—',
+            patient: patientLabel,
+            date: r.date || ''
+          });
+        }
+      });
+    }
+  });
+
+  if (!rows.length) {
+    rangeTableBody.innerHTML = `<tr><td colspan="5" class="range-empty">No tests found in this date range.</td></tr>`;
+    rangeMeta.textContent = '0 records';
+    return;
+  }
+
+  rangeTableBody.innerHTML = rows.map(r => `
+    <tr>
+      <td class="r-sr">${r.sr}</td>
+      <td class="r-test">${escapeHtml(r.test)}</td>
+      <td class="r-result">${escapeHtml(r.result)}</td>
+      <td class="r-range">${escapeHtml(r.range)}</td>
+      <td class="r-patient">${escapeHtml(r.patient)}<br><span style="font-size:.7rem;color:var(--text-3);">${escapeHtml(r.date)}</span></td>
+    </tr>
+  `).join('');
+
+  rangeMeta.textContent = `${rows.length} test row${rows.length !== 1 ? 's' : ''} · ${fromStr} → ${toStr}`;
+}
+
+rangeApply.addEventListener('click', renderCustomRangeTable);
+rangeClose.addEventListener('click', () => closeRangeDialog(true));
+rangeDialog.addEventListener('click', (e) => {
+  if (e.target === rangeDialog) closeRangeDialog(true);
+});
+
+/* ============================================================
+   UNIQUE ID HELPERS
+   ============================================================ */
+const UID_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+
+function generateUniqueId() {
+  let s = '';
+  for (let i = 0; i < CONFIG.UNIQUE_ID_LENGTH; i++) {
+    s += UID_CHARS.charAt(Math.floor(Math.random() * UID_CHARS.length));
+  }
+  return s;
+}
+
+function generateNonCollidingUniqueId() {
+  const taken = new Set(
+    reports.map(r => String(r.uniqueId || '').trim().toUpperCase()).filter(Boolean)
+  );
+  for (let attempt = 0; attempt < 20; attempt++) {
+    const candidate = generateUniqueId();
+    if (!taken.has(candidate)) return candidate;
+  }
+  throw new Error('Could not generate a unique ID — try again');
+}
+
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ============================================================
+   CACHE
+   ============================================================ */
+function getCachedReports() {
+  try {
+    const raw = localStorage.getItem(CONFIG.REPORT_CACHE_KEY);
+    if (!raw) return null;
+    const p = JSON.parse(raw);
+    if (!p.ts || !Array.isArray(p.data)) return null;
+    return p;
+  } catch (_) { return null; }
+}
+function setCachedReports(data) {
+  try { localStorage.setItem(CONFIG.REPORT_CACHE_KEY, JSON.stringify({ ts: Date.now(), data })); } catch (_) {}
+}
+function getCachedDetails() {
+  try {
+    const raw = localStorage.getItem(CONFIG.DETAILS_CACHE_KEY);
+    if (!raw) return null;
+    const p = JSON.parse(raw);
+    if (!p.ts || !p.data) return null;
+    return p;
+  } catch (_) { return null; }
+}
+function setCachedDetails(data) {
+  try { localStorage.setItem(CONFIG.DETAILS_CACHE_KEY, JSON.stringify({ ts: Date.now(), data })); } catch (_) {}
+}
+function hashData(d) { try { return JSON.stringify(d); } catch (_) { return ''; } }
+
+/* ============================================================
+   NORMALISE REPORTS
+   ============================================================ */
+function normalizeReports(rows) {
+  return rows.map((row, i) => {
+    const find = (names) => {
+      const key = Object.keys(row).find(k =>
+        names.some(n => k.toString().trim().toLowerCase().replace(/[\s._-]/g, '') === n.toLowerCase().replace(/[\s._-]/g, ''))
+      );
+      return key ? row[key] : '';
+    };
+    const tests = [];
+    for (let n = 1; n <= CONFIG.MAX_TESTS; n++) {
+      const t = find([`Test ${n}`, `Test${n}`]);
+      const r = find([`Result ${n}`, `Result${n}`]);
+      const nr = find([`Normal Range ${n}`, `NormalRange${n}`, `Range ${n}`]);
+      if (t || r || nr) {
+        tests.push({
+          index: n,
+          test: String(t || '').trim(),
+          result: String(r || '').trim(),
+          range: String(nr || '').trim()
+        });
+      }
+    }
+
+    const rawTime = find(['Time']);
+    const rawDate = find(['Date', 'Entry Date']);
+
+    return {
+      rowIndex: i + 2,
+      sr: find(['Sr. No', 'Sr No', 'SrNo', 'S.No', 'Serial No']) || (i + 1),
+      uniqueId: String(find(['Unique Id', 'UniqueId', 'Unique ID', 'UID']) || '').trim(),
+      date: formatDateDDMonYY(rawDate),
+      time: convertToDisplayTime(find(['Time'])),
+      name: String(find(['Name', 'Customer Name', 'Patient Name']) || '').trim(),
+      age: String(find(['Age']) || '').trim(),
+      sex: String(find(['Sex', 'Gender']) || '').trim(),
+      specimen: String(find(['Specimen', 'Sample']) || '').trim(),
+      doctor: String(find(['Referred by Doctor', 'Doctor', 'Referred By']) || '').trim(),
+      tests
+    };
+  });
+}
+
+/* ============================================================
+   FETCH REPORTS
+   ============================================================ */
+async function fetchReports(opts = {}) {
+  const { silent = false, force = false } = opts;
+  if (!force) {
+    const cached = getCachedReports();
+    if (cached && Date.now() - cached.ts < CONFIG.CACHE_TTL) {
+      reports = cached.data;
+      renderTable();
+      return;
+    }
+  }
+  if (!silent) {
+    setSyncState('syncing', 'Syncing');
+    if (!reports.length) {
+      tableContent.innerHTML = '<div class="loading-state"><div class="loader"></div><p>Loading reports…</p></div>';
+    }
+  }
+  try {
+    const url = `${CONFIG.API_URL}?spreadsheetId=${encodeURIComponent(CONFIG.SPREADSHEET_ID)}&sheetName=${encodeURIComponent(CONFIG.REPORT_SHEET)}&t=${Date.now()}`;
+    const res = await fetch(url, { cache: 'no-store' });
+    const json = await res.json();
+    if (json.status === 'success' && Array.isArray(json.data)) {
+      const normalized = normalizeReports(json.data).reverse();
+      const newHash = hashData(normalized);
+      const changed = newHash !== lastFetchHash;
+      reports = normalized;
+      setCachedReports(reports);
+      lastFetchHash = newHash;
+      if (changed) renderTable();
+      setSyncState('ok', 'Live');
+    } else {
+      throw new Error(json.message || 'Bad response');
+    }
+  } catch (err) {
+    if (!silent) {
+      const cached = getCachedReports();
+      if (cached) {
+        reports = cached.data;
+        renderTable();
+        setSyncState('error', 'Offline');
+        showToast('Using cached data — server unreachable', 'gold');
+      } else {
+        tableContent.innerHTML = `<div class="empty-state">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <h3>Could not load reports</h3>
+          <p>${escapeHtml(err.message)}</p>
+        </div>`;
+        setSyncState('error', 'Error');
+      }
+    }
+  }
+}
+
+async function silentRefreshReports() {
+  try {
+    const url = `${CONFIG.API_URL}?spreadsheetId=${encodeURIComponent(CONFIG.SPREADSHEET_ID)}&sheetName=${encodeURIComponent(CONFIG.REPORT_SHEET)}&t=${Date.now()}`;
+    const res = await fetch(url, { cache: 'no-store' });
+    const json = await res.json();
+    if (json.status === 'success' && Array.isArray(json.data)) {
+      const normalized = normalizeReports(json.data).reverse();
+      const newHash = hashData(normalized);
+      if (newHash !== lastFetchHash) {
+        reports = normalized;
+        setCachedReports(reports);
+        lastFetchHash = newHash;
+        renderTable();
+        setSyncState('ok', 'Updated');
+        setTimeout(() => setSyncState('ok', 'Live'), 2000);
+      }
+    }
+  } catch (_) { /* silent */ }
+}
+
+/* ============================================================
+   RENDER LIST TABLE
+   ============================================================ */
+function renderTable() {
+  const q = searchInput.value.trim().toLowerCase();
+  let list = reports.slice();
+  if (q) {
+    list = list.filter(r =>
+      r.name.toLowerCase().includes(q) ||
+      r.uniqueId.toLowerCase().includes(q) ||
+      r.specimen.toLowerCase().includes(q) ||
+      r.doctor.toLowerCase().includes(q) ||
+      String(r.sr).toLowerCase().includes(q)
+    );
+  }
+  if (!list.length) {
+    tableContent.innerHTML = `<div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="16" y1="13" x2="8" y2="13"/>
+        <line x1="16" y1="17" x2="8" y2="17"/>
+      </svg>
+      <h3>${q ? 'No matching reports' : 'No reports yet'}</h3>
+      <p>${q ? 'Try a different search term' : 'Click "Add Record" to create your first entry'}</p>
+    </div>`;
+    return;
+  }
+
+  const rows = list.map(r => `
+    <tr data-row="${r.rowIndex}">
+      <td class="sr" data-label="Sr. No">${escapeHtml(r.sr)}</td>
+      <td class="uid" data-label="Unique Id">${escapeHtml(r.uniqueId || '—')}</td>
+      <td class="date" data-label="Date">${escapeHtml(r.date || '—')}</td>
+      <td class="name" data-label="Name">${escapeHtml(r.name || '—')}</td>
+      <td class="specimen" data-label="Specimen">${escapeHtml(r.specimen || '—')}</td>
+      <td class="action center" data-label="Action">
+        <button class="btn-view" data-row="${r.rowIndex}">
+          <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          View
+        </button>
+      </td>
+    </tr>
+  `).join('');
+
+  tableContent.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Sr. No</th>
+          <th>Unique Id</th>
+          <th>Date</th>
+          <th>Name</th>
+          <th>Specimen</th>
+          <th class="center">Action</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+
+  tableContent.querySelectorAll('.btn-view').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const rowIndex = Number(btn.dataset.row);
+      const item = reports.find(x => x.rowIndex === rowIndex);
+      if (item) openDetail(item);
+    });
+  });
+}
+
+/* ============================================================
+   DETAIL VIEW
+   ============================================================ */
+function openDetail(item) {
+  currentDetailItem = item;
+  detailGrid.innerHTML = `
+    <div class="detail-item">
+      <span class="lbl">Sr. No</span>
+      <span class="val">${escapeHtml(item.sr || '—')}</span>
+    </div>
+    <div class="detail-item uid-item">
+      <span class="lbl">Unique Id</span>
+      <span class="val">${escapeHtml(item.uniqueId || '—')}</span>
+    </div>
+    <div class="detail-item">
+      <span class="lbl">Name</span>
+      <span class="val">${escapeHtml(item.name || '—')}</span>
+    </div>
+    <div class="detail-item">
+      <span class="lbl">Age</span>
+      <span class="val">${escapeHtml(item.age || '—')}</span>
+    </div>
+    <div class="detail-item">
+      <span class="lbl">Sex</span>
+      <span class="val">${escapeHtml(item.sex || '—')}</span>
+    </div>
+    <div class="detail-item">
+      <span class="lbl">Specimen</span>
+      <span class="val">${escapeHtml(item.specimen || '—')}</span>
+    </div>
+    <div class="detail-item">
+      <span class="lbl">Date</span>
+      <span class="val">${escapeHtml(item.date || '—')}</span>
+    </div>
+    <div class="detail-item">
+  <span class="lbl">Time</span>
+  <span class="val">${escapeHtml(item.time || '—')}</span>
+</div>
+    <div class="detail-item full">
+      <span class="lbl">Referred by Doctor</span>
+      <span class="val">${escapeHtml(item.doctor || '—')}</span>
+    </div>
+  `;
+
+  if (item.tests && item.tests.length) {
+    const testRows = item.tests.map(t => `
+      <tr>
+        <td class="test-name">${escapeHtml(t.test || '—')}</td>
+        <td class="test-result">${escapeHtml(t.result || '—')}</td>
+        <td class="test-range">${escapeHtml(t.range || '—')}</td>
+      </tr>
+    `).join('');
+    detailTests.innerHTML = `
+      <h3>Tests (${item.tests.length})</h3>
+      <table class="detail-tests-table">
+        <thead><tr><th>Test</th><th>Result</th><th>Normal Range</th></tr></thead>
+        <tbody>${testRows}</tbody>
+      </table>
+    `;
+  } else {
+    detailTests.innerHTML = `
+      <h3>Tests</h3>
+      <p style="font-size:.85rem;color:var(--text-3);">No tests recorded.</p>
+    `;
+  }
+
+  switchView('detail');
+}
+
+/* ============================================================
+   DELETE
+   ============================================================ */
+deleteBtn.addEventListener('click', () => {
+  if (!currentDetailItem) return;
+  setBtnLoading(deleteBtn, true);
+  pendingDeleteItem = currentDetailItem;
+  confirmDialog.classList.add('show');
+  // Release the button spinner once the dialog is visible
+  setTimeout(() => setBtnLoading(deleteBtn, false), 300);
+});
+confirmCancel.addEventListener('click', () => {
+  confirmDialog.classList.remove('show');
+  pendingDeleteItem = null;
+});
+confirmDialog.addEventListener('click', (e) => {
+  if (e.target === confirmDialog) {
+    confirmDialog.classList.remove('show');
+    pendingDeleteItem = null;
+  }
+});
+confirmDelete.addEventListener('click', async () => {
+  if (!pendingDeleteItem) return;
+  const rowIndex = pendingDeleteItem.rowIndex;
+  setBtnLoading(confirmDelete, true);
+  setSyncState('syncing', 'Deleting');
+  try {
+    const fd = new FormData();
+    fd.append('action', 'delete');
+    fd.append('spreadsheetId', CONFIG.SPREADSHEET_ID);
+    fd.append('sheetName', CONFIG.REPORT_SHEET);
+    fd.append('rowIndex', rowIndex);
+    const res = await fetch(CONFIG.API_URL, { method: 'POST', body: fd });
+    const json = await res.json();
+    if (json.status !== 'success') throw new Error(json.message || 'Delete failed');
+    showToast('Report deleted · Sr. No reset', 'success');
+    confirmDialog.classList.remove('show');
+    pendingDeleteItem = null;
+    currentDetailItem = null;
+    await fetchReports({ force: true, silent: true });
+    setSyncState('ok', 'Updated');
+    setTimeout(() => setSyncState('ok', 'Live'), 2000);
+    switchView('list');
+  } catch (err) {
+    showToast('Delete failed: ' + err.message, 'error');
+    setSyncState('error', 'Error');
+  } finally {
+    setBtnLoading(confirmDelete, false);
+  }
+});
+
+/* ============================================================
+   DETAILS (Customer Name + Normal Range)
+   ============================================================ */
+function normalizeDetails(rows) {
+  const names = new Set();
+  const ranges = new Set();
+  rows.forEach(row => {
+    const nameKey = Object.keys(row).find(k =>
+      k.toString().trim().toLowerCase().replace(/[\s._-]/g, '') === 'customername'
+    );
+    const rangeKey = Object.keys(row).find(k =>
+      k.toString().trim().toLowerCase().replace(/[\s._-]/g, '') === 'normalrange'
+    );
+    if (nameKey) {
+      const v = String(row[nameKey] || '').trim();
+      if (v) names.add(v);
+    }
+    if (rangeKey) {
+      const v = String(row[rangeKey] || '').trim();
+      if (v) ranges.add(v);
+    }
+  });
+  return {
+    names: [...names].sort((a,b) => a.localeCompare(b)),
+    ranges: [...ranges].sort((a,b) => a.localeCompare(b))
+  };
+}
+
+async function loadDetails(force = false) {
+  if (!force) {
+    const cached = getCachedDetails();
+    if (cached && Date.now() - cached.ts < CONFIG.CACHE_TTL) {
+      detailsCache = cached.data;
+      return;
+    }
+  }
+  try {
+    const url = `${CONFIG.API_URL}?spreadsheetId=${encodeURIComponent(CONFIG.SPREADSHEET_ID)}&sheetName=${encodeURIComponent(CONFIG.DETAILS_SHEET)}&t=${Date.now()}`;
+    const res = await fetch(url, { cache: 'no-store' });
+    const json = await res.json();
+    if (json.status !== 'success' || !Array.isArray(json.data)) throw new Error('Bad response');
+    detailsCache = normalizeDetails(json.data);
+    setCachedDetails(detailsCache);
+  } catch (err) {
+    console.warn('loadDetails failed:', err);
+    const cached = getCachedDetails();
+    if (cached) detailsCache = cached.data;
+  }
+}
+
+async function fetchDetailsWithRowIndex() {
+  const url = `${CONFIG.API_URL}?spreadsheetId=${encodeURIComponent(CONFIG.SPREADSHEET_ID)}&sheetName=${encodeURIComponent(CONFIG.DETAILS_SHEET)}&t=${Date.now()}`;
+  const res = await fetch(url, { cache: 'no-store' });
+  const json = await res.json();
+  if (json.status !== 'success' || !Array.isArray(json.data)) throw new Error('Bad response');
+
+  return json.data.map((row, i) => {
+    const find = (normalized) => {
+      const key = Object.keys(row).find(k =>
+        k.toString().trim().toLowerCase().replace(/[\s._-]/g, '') === normalized
+      );
+      return key ? row[key] : '';
+    };
+    return {
+      rowIndex: i + 2,
+      sr: String(find('srno') || find('serialno') || find('sno') || (i + 1)).trim(),
+      name: String(find('customername') || '').trim(),
+      range: String(find('normalrange') || '').trim()
+    };
+  });
+}
+
+async function insertDetailRow(columnName, value) {
+  try {
+    const fd = new FormData();
+    fd.append('action', 'insert');
+    fd.append('spreadsheetId', CONFIG.SPREADSHEET_ID);
+    fd.append('sheetName', CONFIG.DETAILS_SHEET);
+    fd.append(columnName, value);
+    const res = await fetch(CONFIG.API_URL, { method: 'POST', body: fd });
+    const json = await res.json();
+    return json.status === 'success';
+  } catch (err) {
+    console.warn('insertDetailRow failed:', err);
+    return false;
+  }
+}
+
+async function updateDetailRow(rowIndex, columnName, value) {
+  try {
+    const fd = new FormData();
+    fd.append('action', 'update');
+    fd.append('spreadsheetId', CONFIG.SPREADSHEET_ID);
+    fd.append('sheetName', CONFIG.DETAILS_SHEET);
+    fd.append('rowIndex', rowIndex);
+    fd.append(columnName, value);
+    const res = await fetch(CONFIG.API_URL, { method: 'POST', body: fd });
+    const json = await res.json();
+    return json.status === 'success';
+  } catch (err) {
+    console.warn('updateDetailRow failed:', err);
+    return false;
+  }
+}
+
+async function persistDetail(columnName, value) {
+  const v = String(value || '').trim();
+  if (!v) return false;
+
+  const isName = columnName === 'Customer Name';
+  const pool = isName ? detailsCache.names : detailsCache.ranges;
+
+  if (pool.some(x => x.toLowerCase() === v.toLowerCase())) return true;
+
+  let fresh = [];
+  try {
+    fresh = await fetchDetailsWithRowIndex();
+  } catch (err) {
+    console.warn('fetchDetailsWithRowIndex failed:', err);
+    return false;
+  }
+
+  const dup = fresh.some(r => {
+    const cell = isName ? r.name : r.range;
+    return cell.toLowerCase() === v.toLowerCase();
+  });
+  if (dup) {
+    pool.push(v);
+    pool.sort((a,b) => a.localeCompare(b));
+    setCachedDetails(detailsCache);
+    return true;
+  }
+
+  const emptyRow = fresh.find(r => {
+    const cell = isName ? r.name : r.range;
+    return !cell;
+  });
+
+  if (emptyRow) {
+    const ok = await updateDetailRow(emptyRow.rowIndex, columnName, v);
+    if (ok) {
+      pool.push(v);
+      pool.sort((a,b) => a.localeCompare(b));
+      setCachedDetails(detailsCache);
+    }
+    return ok;
+  }
+
+  const ok = await insertDetailRow(columnName, v);
+  if (ok) {
+    pool.push(v);
+    pool.sort((a,b) => a.localeCompare(b));
+    setCachedDetails(detailsCache);
+  }
+  return ok;
+}
+
+/* ============================================================
+   NAME COMBO
+   ============================================================ */
+function renderNameList(filter = '') {
+  const q = filter.trim().toLowerCase();
+  const matches = detailsCache.names.filter(n => n.toLowerCase().includes(q));
+  const exact = detailsCache.names.some(n => n.toLowerCase() === q);
+
+  let html = matches.map(n => `
+    <div class="combo-opt" data-name="${escapeHtml(n)}"><span>${escapeHtml(n)}</span></div>
+  `).join('');
+
+  if (q && !exact) {
+    html += `<div class="combo-opt new" data-new="true" data-name="${escapeHtml(filter.trim())}">
+      <span>➕ Add "${escapeHtml(filter.trim())}"</span>
+    </div>`;
+  }
+  if (!html) html = '<div class="combo-empty">No names found — type to add one</div>';
+
+  const list = $('nameList');
+  list.innerHTML = html;
+  highlightedNameIdx = -1;
+  list.querySelectorAll('.combo-opt').forEach(el => {
+    el.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      const name = el.dataset.name;
+      if (!name) return;
+      nameInput.value = name;
+      closeNameCombo();
+      if (el.dataset.new === 'true') persistDetail('Customer Name', name);
+    });
+  });
+}
+function openNameCombo() { $('comboName').classList.add('open'); renderNameList(nameInput.value); }
+function closeNameCombo() { $('comboName').classList.remove('open'); highlightedNameIdx = -1; }
+
+nameInput.addEventListener('focus', openNameCombo);
+nameInput.addEventListener('input', () => { openNameCombo(); renderNameList(nameInput.value); });
+nameInput.addEventListener('keydown', (e) => {
+  const items = $('nameList').querySelectorAll('.combo-opt');
+  if (!$('comboName').classList.contains('open')) {
+    if (e.key === 'ArrowDown') { openNameCombo(); e.preventDefault(); }
+    return;
+  }
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    highlightedNameIdx = Math.min(highlightedNameIdx + 1, items.length - 1);
+    items.forEach((el,i) => el.classList.toggle('highlighted', i === highlightedNameIdx));
+    if (items[highlightedNameIdx]) items[highlightedNameIdx].scrollIntoView({ block:'nearest' });
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    highlightedNameIdx = Math.max(highlightedNameIdx - 1, 0);
+    items.forEach((el,i) => el.classList.toggle('highlighted', i === highlightedNameIdx));
+    if (items[highlightedNameIdx]) items[highlightedNameIdx].scrollIntoView({ block:'nearest' });
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (highlightedNameIdx >= 0 && items[highlightedNameIdx]) {
+      items[highlightedNameIdx].dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    } else closeNameCombo();
+  } else if (e.key === 'Escape') closeNameCombo();
+});
+document.addEventListener('click', (e) => {
+  if (!$('comboName').contains(e.target)) closeNameCombo();
+});
+
+/* ============================================================
+   TEST ROWS
+   ============================================================ */
+const rowState = {};
+const rowClearTimers = {};
+
+function buildTestRows() {
+  const tbody = $('testsBody');
+  const cards = $('testsCards');
+  tbody.innerHTML = '';
+  cards.innerHTML = '';
+
+  for (let i = 1; i <= CONFIG.MAX_TESTS; i++) {
+    rowState[i] = 'idle';
+    const isHidden = i > visibleTests;
+
+    const tr = document.createElement('tr');
+    tr.dataset.testIndex = String(i);
+    tr.classList.toggle('hidden', isHidden);
+    tr.innerHTML = `
+      <td class="row-num">${i}</td>
+      <td><input type="text" id="test${i}" name="Test ${i}" placeholder="Test name…" autocomplete="off"></td>
+      <td><input type="text" id="result${i}" name="Result ${i}" placeholder="Result…" autocomplete="off"></td>
+      <td>
+        <div class="combo" id="comboRange${i}">
+          <input type="text" id="range${i}" name="Normal Range ${i}" placeholder="Normal range…" autocomplete="off" spellcheck="false">
+          <svg class="combo-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          <div class="combo-list" id="rangeList${i}"></div>
+        </div>
+      </td>
+      <td style="text-align:center">
+        <button type="button" class="remove-btn" data-remove="${i}" title="Clear / remove row" aria-label="Clear row ${i}">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+
+    const card = document.createElement('div');
+    card.className = 'test-card' + (isHidden ? ' hidden' : '');
+    card.dataset.testIndex = String(i);
+    card.innerHTML = `
+      <div class="card-head">
+        <span class="card-title">Test ${i}</span>
+        <button type="button" class="remove-btn" data-remove="${i}" title="Clear / remove row" aria-label="Clear row ${i}">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="field-stack">
+        <div class="stack-field">
+          <label>Test</label>
+          <div class="input-wrap">
+            <input type="text" id="mTest${i}" placeholder="Test name…" autocomplete="off">
+          </div>
+        </div>
+        <div class="stack-field">
+          <label>Result</label>
+          <div class="input-wrap">
+            <input type="text" id="mResult${i}" placeholder="Result…" autocomplete="off">
+          </div>
+        </div>
+        <div class="stack-field">
+          <label>Normal Range</label>
+          <div class="combo" id="mComboRange${i}">
+            <input type="text" id="mRange${i}" placeholder="Normal range…" autocomplete="off" spellcheck="false">
+            <svg class="combo-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            <div class="combo-list" id="mRangeList${i}"></div>
+          </div>
+        </div>
+      </div>
+    `;
+    cards.appendChild(card);
+
+    wireRangeCombo(i, $('range' + i), $('rangeList' + i), $('comboRange' + i));
+    wireRangeCombo(i, $('mRange' + i), $('mRangeList' + i), $('mComboRange' + i));
+
+    syncInputPair($('test' + i),   $('mTest' + i));
+    syncInputPair($('result' + i), $('mResult' + i));
+    syncInputPair($('range' + i),  $('mRange' + i));
+
+    tr.querySelector('.remove-btn').addEventListener('click', (ev) => handleRemoveTap(ev, i, card));
+    card.querySelector('.remove-btn').addEventListener('click', (ev) => handleRemoveTap(ev, i, tr));
+  }
+
+  updateTestCounter();
+}
+
+function syncInputPair(a, b) {
+  if (!a || !b) return;
+  let lock = false;
+  a.addEventListener('input', () => {
+    if (lock) return; lock = true; b.value = a.value; lock = false;
+  });
+  b.addEventListener('input', () => {
+    if (lock) return; lock = true; a.value = b.value; lock = false;
+  });
+}
+
+function wireRangeCombo(i, input, list, comboWrap) {
+  if (!input || !list || !comboWrap) return;
+
+  function render(filter = '') {
+    const q = filter.trim().toLowerCase();
+    const matches = detailsCache.ranges.filter(r => r.toLowerCase().includes(q));
+    const exact = detailsCache.ranges.some(r => r.toLowerCase() === q);
+
+    let html = matches.map(r => `
+      <div class="combo-opt" data-name="${escapeHtml(r)}"><span>${escapeHtml(r)}</span></div>
+    `).join('');
+    if (q && !exact) {
+      html += `<div class="combo-opt new" data-new="true" data-name="${escapeHtml(filter.trim())}">
+        <span>➕ Add "${escapeHtml(filter.trim())}"</span>
+      </div>`;
+    }
+    if (!html) html = '<div class="combo-empty">No ranges found — type to add one</div>';
+
+    list.innerHTML = html;
+    highlightedRangeIdx[i] = -1;
+    list.querySelectorAll('.combo-opt').forEach(el => {
+      el.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        const v = el.dataset.name;
+        if (!v) return;
+        input.value = v;
+        const other = input.id.startsWith('m') ? $('range' + i) : $('mRange' + i);
+        if (other) other.value = v;
+        comboWrap.classList.remove('open');
+        if (el.dataset.new === 'true') persistDetail('Normal Range', v);
+      });
+    });
+  }
+  function openC() { comboWrap.classList.add('open'); render(input.value); }
+  function closeC() { comboWrap.classList.remove('open'); }
+
+  input.addEventListener('focus', openC);
+  input.addEventListener('input', () => { openC(); render(input.value); });
+  input.addEventListener('keydown', (e) => {
+    const items = list.querySelectorAll('.combo-opt');
+    if (!comboWrap.classList.contains('open')) {
+      if (e.key === 'ArrowDown') { openC(); e.preventDefault(); }
+      return;
+    }
+    const idx = highlightedRangeIdx[i] ?? -1;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      highlightedRangeIdx[i] = Math.min(idx + 1, items.length - 1);
+      items.forEach((el, j) => el.classList.toggle('highlighted', j === highlightedRangeIdx[i]));
+      if (items[highlightedRangeIdx[i]]) items[highlightedRangeIdx[i]].scrollIntoView({ block:'nearest' });
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      highlightedRangeIdx[i] = Math.max(idx - 1, 0);
+      items.forEach((el, j) => el.classList.toggle('highlighted', j === highlightedRangeIdx[i]));
+      if (items[highlightedRangeIdx[i]]) items[highlightedRangeIdx[i]].scrollIntoView({ block:'nearest' });
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (highlightedRangeIdx[i] >= 0 && items[highlightedRangeIdx[i]]) {
+        items[highlightedRangeIdx[i]].dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+      } else closeC();
+    } else if (e.key === 'Escape') closeC();
+  });
+  document.addEventListener('click', (e) => {
+    if (!comboWrap.contains(e.target)) closeC();
+  });
+}
+
+function handleRemoveTap(ev, i, counterpartEl) {
+  ev.preventDefault();
+  ev.stopPropagation();
+
+  if (visibleTests <= 1) {
+    showToast('At least one test row is required', 'gold');
+    return;
+  }
+
+  const testEl  = $('test' + i);
+  const resEl   = $('result' + i);
+  const rangeEl = $('range' + i);
+  const mTest   = $('mTest' + i);
+  const mRes    = $('mResult' + i);
+  const mRange  = $('mRange' + i);
+
+  const hasValue =
+    (testEl  && testEl.value.trim())  ||
+    (resEl   && resEl.value.trim())   ||
+    (rangeEl && rangeEl.value.trim()) ||
+    (mTest   && mTest.value.trim())   ||
+    (mRes    && mRes.value.trim())    ||
+    (mRange  && mRange.value.trim());
+
+  if (hasValue && rowState[i] !== 'pending') {
+    clearRowInputs(i);
+    rowState[i] = 'pending';
+    markRemoveBtnPending(i, true);
+    clearTimeout(rowClearTimers[i]);
+    rowClearTimers[i] = setTimeout(() => {
+      rowState[i] = 'idle';
+      markRemoveBtnPending(i, false);
+    }, 3000);
+    showToast(`Row ${i} cleared — tap ✕ again to remove`, 'gold');
+    return;
+  }
+
+  collapseRow(i);
+}
+
+function clearRowInputs(i) {
+  ['test','result','range'].forEach(k => {
+    const el = $(k + i);
+    if (el) el.value = '';
+  });
+  ['mTest','mResult','mRange'].forEach(k => {
+    const el = $(k + i);
+    if (el) el.value = '';
+  });
+}
+
+function markRemoveBtnPending(i, pending) {
+  document.querySelectorAll(`.remove-btn[data-remove="${i}"]`).forEach(btn => {
+    btn.classList.toggle('pending-clear', !!pending);
+  });
+}
+
+function collapseRow(removeIdx) {
+  if (visibleTests <= 1) return;
+
+  for (let j = removeIdx; j < CONFIG.MAX_TESTS; j++) {
+    const next = j + 1;
+    const tNext  = $('test' + next);
+    const rNext  = $('result' + next);
+    const nNext  = $('range' + next);
+    const tCur   = $('test' + j);
+    const rCur   = $('result' + j);
+    const nCur   = $('range' + j);
+    if (tCur && tNext)  tCur.value  = tNext.value;
+    if (rCur && rNext)  rCur.value  = rNext.value;
+    if (nCur && nNext)  nCur.value  = nNext.value;
+
+    const mTNext = $('mTest' + next);
+    const mRNext = $('mResult' + next);
+    const mNNext = $('mRange' + next);
+    const mTCur  = $('mTest' + j);
+    const mRCur  = $('mResult' + j);
+    const mNCur  = $('mRange' + j);
+    if (mTCur && mTNext) mTCur.value = mTNext.value;
+    if (mRCur && mRNext) mRCur.value = mRNext.value;
+    if (mNCur && mNNext) mNCur.value = mNNext.value;
+  }
+
+  clearRowInputs(CONFIG.MAX_TESTS);
+  visibleTests--;
+
+  document.querySelectorAll('#testsBody tr').forEach((tr, idx) => {
+    tr.classList.toggle('hidden', idx >= visibleTests);
+  });
+  document.querySelectorAll('#testsCards .test-card').forEach((card, idx) => {
+    card.classList.toggle('hidden', idx >= visibleTests);
+  });
+
+  Object.keys(rowState).forEach(k => { rowState[k] = 'idle'; });
+  Object.keys(rowClearTimers).forEach(k => clearTimeout(rowClearTimers[k]));
+  document.querySelectorAll('.remove-btn').forEach(btn => btn.classList.remove('pending-clear'));
+
+  updateTestCounter();
+  showToast(`Row removed · ${visibleTests} test${visibleTests !== 1 ? 's' : ''} remaining`, 'success');
+}
+
+function updateTestCounter() {
+  $('testCounter').textContent = `${visibleTests} of ${CONFIG.MAX_TESTS}`;
+  $('testCounterInline').textContent = `${visibleTests} of ${CONFIG.MAX_TESTS} visible`;
+  $('addRowBtn').disabled = visibleTests >= CONFIG.MAX_TESTS;
+}
+
+$('addRowBtn').addEventListener('click', () => {
+  if (visibleTests >= CONFIG.MAX_TESTS) return;
+  visibleTests++;
+  const tr = document.querySelector(`#testsBody tr[data-test-index="${visibleTests}"]`);
+  const card = document.querySelector(`#testsCards .test-card[data-test-index="${visibleTests}"]`);
+  if (tr) tr.classList.remove('hidden');
+  if (card) card.classList.remove('hidden');
+  updateTestCounter();
+  const isMobile = window.matchMedia('(max-width: 768px)').matches;
+  const inp = isMobile ? $('mTest' + visibleTests) : $('test' + visibleTests);
+  if (inp) inp.focus();
+});
+
+/* ============================================================
+   FORM MODE HELPERS
+   ============================================================ */
+function resetFormMode() {
+  formMode = 'add';
+  editingItem = null;
+  editingFromDetail = false;
+  formCard.classList.remove('editing');
+  submitBtn.classList.remove('edit-mode');
+  formTitle.innerHTML = 'Add <span class="gold">Report</span>';
+  formSubtitle.textContent = 'Fill patient details & tests';
+  submitBtn.querySelector('.btn-label').textContent = 'Save Report';
+}
+
+function enterEditMode(item) {
+  editingItem = item;
+  editingFromDetail = true;
+  formMode = 'edit';
+
+  formCard.classList.add('editing');
+  submitBtn.classList.add('edit-mode');
+  formTitle.innerHTML = 'Edit <span class="gold">Report</span>';
+  formSubtitle.textContent = `Editing Sr. No ${item.sr || '—'} · Save to update`;
+  submitBtn.querySelector('.btn-label').textContent = 'Update Report';
+
+  form.reset();
+  clearAllTestInputs();
+
+  srNoInput.value = item.sr || '';
+  uniqueIdInput.value = item.uniqueId || '';
+  nameInput.value = item.name || '';
+  ageInput.value = item.age || '';
+  sexInput.value = item.sex || '';
+  specimenInput.value = item.specimen || '';
+  doctorInput.value = item.doctor || '';
+  dateInput.value = toISOForInput(item.date) || todayISO();
+
+  // ✅ Convert strict display time ("4:30 PM") into 24h ("16:30")
+  timeInput.value = convertToTimeInput(item.time) || '';
+
+  const tests = item.tests || [];
+  const needed = Math.max(1, tests.length);
+  visibleTests = Math.min(CONFIG.MAX_TESTS, needed);
+
+  document.querySelectorAll('#testsBody tr').forEach((tr, idx) => {
+    tr.classList.toggle('hidden', idx >= visibleTests);
+  });
+  document.querySelectorAll('#testsCards .test-card').forEach((card, idx) => {
+    card.classList.toggle('hidden', idx >= visibleTests);
+  });
+
+  for (let i = 1; i <= CONFIG.MAX_TESTS; i++) clearRowInputs(i);
+
+  tests.forEach((t, idx) => {
+    const i = idx + 1;
+    if (i > CONFIG.MAX_TESTS) return;
+    const tEl = $('test' + i);
+    const rEl = $('result' + i);
+    const nEl = $('range' + i);
+    if (tEl) tEl.value = t.test || '';
+    if (rEl) rEl.value = t.result || '';
+    if (nEl) nEl.value = t.range || '';
+    const mT = $('mTest' + i), mR = $('mResult' + i), mN = $('mRange' + i);
+    if (mT) mT.value = t.test || '';
+    if (mR) mR.value = t.result || '';
+    if (mN) mN.value = t.range || '';
+  });
+
+  updateTestCounter();
+  switchView('form');
+  setTimeout(() => nameInput.focus(), 300);
+}
+
+function clearAllTestInputs() {
+  for (let i = 1; i <= CONFIG.MAX_TESTS; i++) clearRowInputs(i);
+  Object.keys(rowState).forEach(k => { rowState[k] = 'idle'; });
+  Object.keys(rowClearTimers).forEach(k => clearTimeout(rowClearTimers[k]));
+  document.querySelectorAll('.remove-btn').forEach(btn => btn.classList.remove('pending-clear'));
+}
+
+/* ============================================================
+   EDIT BUTTON
+   ============================================================ */
+editBtn.addEventListener('click', async () => {
+  if (!currentDetailItem) return;
+  setBtnLoading(editBtn, true);
+  try {
+    await loadDetails(true);
+    enterEditMode(currentDetailItem);
+  } catch (err) {
+    showToast('Could not load details: ' + err.message, 'error');
+  } finally {
+    setBtnLoading(editBtn, false);
+  }
+});
+
+/* ============================================================
+   FORM SUBMIT (add OR edit)
+   ============================================================ */
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const isoDate = dateInput.value;
+  const name = nameInput.value.trim();
+  if (!name) { showToast('Name is required', 'error'); nameInput.focus(); return; }
+  if (!isoDate) { showToast('Date is required', 'error'); dateInput.focus(); return; }
+
+  const sheetDate = formatDateDDMonYY(isoDate);
+  
+  // ✅ Convert the 24h input ("16:30") into display format ("04.30 PM")
+  const sheetTime = convertToDisplayTime(timeInput.value);
+  
+  const age       = ageInput.value.trim();
+  const sex       = sexInput.value;
+  const specimen  = specimenInput.value.trim();
+  const doctor    = doctorInput.value.trim();
+
+  let uid = uniqueIdInput.value.trim().toUpperCase();
+  if (!uid) {
+    try {
+      uid = generateNonCollidingUniqueId();
+      uniqueIdInput.value = uid;
+    } catch (err) {
+      showToast('Could not generate a unique ID — try again', 'error');
+      return;
+    }
+  }
+
+  const testPayload = {};
+  for (let i = 1; i <= CONFIG.MAX_TESTS; i++) {
+    const t = $('test' + i)?.value.trim() || '';
+    const r = $('result' + i)?.value.trim() || '';
+    const n = $('range' + i)?.value.trim() || '';
+    if (t || r || n) {
+      if (t) testPayload[`Test ${i}`] = t;
+      if (r) testPayload[`Result ${i}`] = r;
+      if (n) testPayload[`Normal Range ${i}`] = n;
+    }
+  }
+
+  setSubmitLoading(true);
+  setSyncState('syncing', formMode === 'edit' ? 'Updating' : 'Saving');
+
+  try {
+    const fd = new FormData();
+    const isEdit = formMode === 'edit' && editingItem;
+    fd.append('action', isEdit ? 'update' : 'insert');
+    fd.append('spreadsheetId', CONFIG.SPREADSHEET_ID);
+    fd.append('sheetName', CONFIG.REPORT_SHEET);
+    if (isEdit) fd.append('rowIndex', editingItem.rowIndex);
+
+    fd.append('Unique Id', uid);
+    fd.append('Name', name);
+    fd.append('Age', age);
+    fd.append('Sex', sex);
+    fd.append('Specimen', specimen);
+    fd.append('Date', sheetDate);
+    fd.append('Time', sheetTime); // Saving "04.30 PM"
+    fd.append('Referred by Doctor', doctor);
+    Object.keys(testPayload).forEach(k => fd.append(k, testPayload[k]));
+    fd.append('fileCount', '0');
+
+    const res = await fetch(CONFIG.API_URL, { method: 'POST', body: fd });
+    const json = await res.json();
+    if (json.status !== 'success') throw new Error(json.message || (isEdit ? 'Update failed' : 'Save failed'));
+
+    const persistJobs = [];
+    if (!detailsCache.names.some(n => n.toLowerCase() === name.toLowerCase())) {
+      persistJobs.push(persistDetail('Customer Name', name));
+    }
+    Object.keys(testPayload).forEach(k => {
+      if (k.startsWith('Normal Range ')) {
+        const v = testPayload[k];
+        if (!detailsCache.ranges.some(r => r.toLowerCase() === v.toLowerCase())) {
+          persistJobs.push(persistDetail('Normal Range', v));
+        }
+      }
+    });
+    if (persistJobs.length) await Promise.all(persistJobs);
+
+    showToast(isEdit ? 'Report updated successfully' : 'Report saved successfully', 'success');
+
+    form.reset();
+    visibleTests = 1;
+    document.querySelectorAll('#testsBody tr').forEach((tr, idx) => {
+      tr.classList.toggle('hidden', idx >= 1);
+      tr.querySelectorAll('input').forEach(inp => inp.value = '');
+    });
+    document.querySelectorAll('#testsCards .test-card').forEach((card, idx) => {
+      card.classList.toggle('hidden', idx >= 1);
+      card.querySelectorAll('input').forEach(inp => inp.value = '');
+    });
+    clearAllTestInputs();
+    updateTestCounter();
+    uniqueIdInput.value = '';
+
+    const wasEdit = isEdit;
+    const editedRowIndex = isEdit ? editingItem.rowIndex : null;
+
+    await Promise.all([
+      fetchReports({ force: true, silent: true }),
+      loadDetails(true)
+    ]);
+    setSyncState('ok', 'Updated');
+    setTimeout(() => setSyncState('ok', 'Live'), 2000);
+
+    resetFormMode();
+
+    if (wasEdit) {
+      const refreshed = reports.find(x => x.rowIndex === editedRowIndex);
+      if (refreshed) openDetail(refreshed);
+      else switchView('list');
+    } else {
+      switchView('list');
+    }
+  } catch (err) {
+    showToast((formMode === 'edit' ? 'Update failed: ' : 'Save failed: ') + err.message, 'error');
+    setSyncState('error', 'Error');
+  } finally {
+    setSubmitLoading(false);
+  }
+});
+
+function setSubmitLoading(on) {
+  submitBtn.classList.toggle('loading', on);
+  submitBtn.disabled = on;
+}
+
+/* ============================================================
+   ADD BUTTON + REFRESH
+   ============================================================ */
+$('addBtn').addEventListener('click', async () => {
+  resetFormMode();
+  form.reset();
+  visibleTests = 1;
+  document.querySelectorAll('#testsBody tr').forEach((tr, idx) => {
+    tr.classList.toggle('hidden', idx >= 1);
+    tr.querySelectorAll('input').forEach(inp => inp.value = '');
+  });
+  document.querySelectorAll('#testsCards .test-card').forEach((card, idx) => {
+    card.classList.toggle('hidden', idx >= 1);
+    card.querySelectorAll('input').forEach(inp => inp.value = '');
+  });
+  clearAllTestInputs();
+  updateTestCounter();
+  srNoInput.value = '';
+  dateInput.value = todayISO();
+  
+  // Default time for new entries: current time (24h)
+  timeInput.value = nowHHMM24();
+
+  switchView('form');
+  setTimeout(() => nameInput.focus(), 300);
+  await loadDetails(true);
+
+  try {
+    uniqueIdInput.value = generateNonCollidingUniqueId();
+  } catch (_) {
+    uniqueIdInput.value = '';
+  }
+});
+
+$('refreshBtn').addEventListener('click', async () => {
+  showToast('Refreshing…', 'gold');
+  await Promise.all([
+    fetchReports({ force: true }),
+    loadDetails(true)
+  ]);
+});
+
+/* ============================================================
+   SEARCH
+   ============================================================ */
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.trim();
+  searchWrap.classList.toggle('has-value', q.length > 0);
+  if (sortSelect.value === 'all' || sortSelect.value === 'custom') {
+    renderTable();
+  } else {
+    applySortFilter();
+  }
+});
+searchClear.addEventListener('click', () => {
+  searchInput.value = '';
+  searchWrap.classList.remove('has-value');
+  searchInput.focus();
+  renderTable();
+});
+
+/* ============================================================
+   BACKGROUND REFRESH
+   ============================================================ */
+function startBackgroundRefresh() {
+  stopBackgroundRefresh();
+  const delay = document.hidden ? CONFIG.IDLE_REFRESH_MS : CONFIG.BACKGROUND_REFRESH_MS;
+  bgTimer = setInterval(() => {
+    if (currentView === 'list' || document.hidden) silentRefreshReports();
+  }, delay);
+}
+function stopBackgroundRefresh() {
+  if (bgTimer) { clearInterval(bgTimer); bgTimer = null; }
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) silentRefreshReports();
+  startBackgroundRefresh();
+});
+let lastFocusRefresh = 0;
+window.addEventListener('focus', () => {
+  const now = Date.now();
+  if (now - lastFocusRefresh > 5000) {
+    lastFocusRefresh = now;
+    silentRefreshReports();
+  }
+});
+
+/* ============================================================
+   PRINT REPORT — Multi-Page A4 · Border Every Page · Header Page 1 Only
+   ============================================================ */
+const PRINT_HEADER_IMG = "https://lh3.googleusercontent.com/d/1_Kj02FqqepLeVo2Tbz35WfK0U7iyFhdi";
+const PRINT_SIGN_IMG   = "https://lh3.googleusercontent.com/d/1BUYx1u9-ng-9Ook2S7tCcr0iq0z49ADg";
+const PRINT_WATERMARK  = "https://lh3.googleusercontent.com/d/147vHtwdct3pCjF433I4Lsv2zcm-RPMiS";
+
+function printCurrentReport() {
+  const item = currentDetailItem;
+  if (!item) {
+    showToast('No report selected to print', 'error');
+    return;
+  }
+
+  const tests = (item.tests || []).filter(t => t.test || t.result || t.range);
+  const testsHtml = tests.length
+    ? tests.map((t, idx) => `
+        <tr>
+          <td class="col-sr">${idx + 1}</td>
+          <td class="col-test">${escapeHtml(t.test || '—')}</td>
+          <td class="col-result">${escapeHtml(t.result || '—')}</td>
+          <td class="col-range">${escapeHtml(t.range || '—')}</td>
+        </tr>
+      `).join('')
+    : `<tr><td colspan="4" class="print-empty">No tests recorded.</td></tr>`;
+
+  const printHtml = `
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <title>Test Report · ${escapeHtml(item.name || '')} · ${escapeHtml(item.uniqueId || '')}</title>
+      <style>
+        :root {
+          --navy: #0d2b6b;
+          --navy-2:#16479c;
+          --red:  #b3121a;
+          --gold: #c99a2e;
+          --ink:  #1a1a1a;
+          --muted:#4a4a4a;
+          --line: #c9d3e6;
+        }
+        * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        @page {
+          size: A4;
+          margin: 4mm 4mm 4mm 4mm;   /* small margin so frame draws inside printable area */
+        }
+        html, body {
+          margin: 0; padding: 0;
+          font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+          color: var(--ink);
+          background: #fff;
+          font-size: 12.5px;
+        }
+        @media print {
+          * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        }
+
+        /* ── FIXED PAGE FRAME (repeats on every page in print) ── */
+        .page-frame {
+          position: fixed;
+          top: 0; left: 0; right: 0; bottom: 0;
+          pointer-events: none;
+          z-index: 1;
+        }
+        .page-frame .navy-outer {
+          position: absolute;
+          top: 0; left: 0; right: 0; bottom: 0;
+          border: 3px solid var(--navy);
+          border-radius: 3px;
+        }
+        .page-frame .gold-inner {
+          position: absolute;
+          top: 1.4mm; left: 1.4mm; right: 1.4mm; bottom: 1.4mm;
+          border: 1.5px solid var(--gold);
+          border-radius: 2px;
+        }
+
+        /* Corner accents (fixed → every page) */
+        .corner-accent {
+          position: absolute;
+          bottom: 0;
+          width: 130px;
+          height: 120px;
+          z-index: 2;
+          pointer-events: none;
+        }
+        .corner-accent.left { left: 0; }
+        .corner-accent.right { right: 0; transform: scaleX(-1); }
+        .corner-accent svg { width: 100%; height: 100%; display: block; }
+
+        /* ── WATERMARK (fixed → shows behind table on EVERY page) ── */
+        .watermark {
+          position: fixed;
+          top: 62%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          width: 70%;
+          max-width: 520px;
+          opacity: 0.18;
+          z-index: 2;
+          pointer-events: none;
+        }
+        .watermark img { width: 100%; height: auto; display: block; }
+
+        /* ── CONTENT (normal flow → paginates) ── */
+        .content {
+          position: relative;
+          z-index: 3;
+          padding: 6mm 8mm 8mm 8mm;   /* inside the page-frame borders */
+        }
+
+        /* ── HEADER IMAGE (normal flow → page 1 only) ── */
+        .print-header {
+          width: 100%;
+          margin: 0 0 5mm 0;
+          border-bottom: 2px solid var(--navy);
+          box-shadow: 0 2px 0 rgba(201,154,46,0.6);
+          line-height: 0;
+          background: #fff;
+        }
+        .print-header img {
+          width: 100%;
+          height: auto;
+          display: block;
+          object-fit: contain;
+        }
+
+        /* ── PATIENT DETAILS ── */
+        .patient-block {
+          width: 100%;
+          border-collapse: collapse;
+          margin-bottom: 4mm;
+          border: 1.5px solid var(--navy);
+          border-radius: 6px;
+          overflow: hidden;
+          background: transparent;
+          page-break-inside: avoid;
+        }
+        .patient-block td {
+          padding: 7px 11px;
+          border-bottom: 1px solid var(--line);
+          border-right: 1px solid var(--line);
+          vertical-align: middle;
+          font-size: 12.5px;
+          background: transparent;
+        }
+        .patient-block tr:last-child td { border-bottom: none; }
+        .patient-block td:last-child { border-right: none; }
+        .patient-block .lbl {
+          display: block; font-size: 9px; font-weight: 800;
+          text-transform: uppercase; letter-spacing: .7px;
+          color: var(--red); margin-bottom: 2px;
+        }
+        .patient-block .val {
+          font-weight: 700; color: var(--navy); font-size: 13px;
+          word-break: break-word;
+        }
+        .patient-block .val.uid {
+          font-family: 'Consolas', 'Monaco', monospace; letter-spacing: 1.2px;
+        }
+        .patient-block .val.name { color: var(--ink); }
+
+        /* ── SECTION TITLE ── */
+        .section-title {
+          font-size: 11.5px; font-weight: 800; text-transform: uppercase;
+          letter-spacing: 1.2px; color: var(--red);
+          border-bottom: 2px solid var(--navy);
+          padding-bottom: 5px; margin: 0 0 8px; display: inline-block;
+        }
+
+        /* ── TESTS TABLE (transparent → watermark visible) ── */
+        .print-tests {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 12.5px;
+          margin-bottom: 6mm;
+          background: transparent;
+        }
+        .print-tests thead { display: table-header-group; } /* repeat header on page 2 */
+        .print-tests thead th {
+          background: rgba(13, 43, 107, 0.92);
+          color: #fff; text-align: left;
+          padding: 8px 11px; font-size: 10.5px; font-weight: 800;
+          text-transform: uppercase; letter-spacing: .8px;
+          border: 1px solid var(--navy);
+        }
+        .print-tests thead th:first-child { width: 48px; text-align: center; }
+        .print-tests tbody td {
+          padding: 7px 11px;
+          border: 1px solid var(--line);
+          color: var(--ink);
+          vertical-align: middle;
+          background: transparent;
+        }
+        .print-tests tbody tr:nth-child(even) td {
+          background: rgba(245, 248, 255, 0.25);
+        }
+        .print-tests tbody tr { page-break-inside: avoid; }
+
+        .print-tests td.col-sr { text-align: center; font-weight: 800; color: var(--red); }
+        .print-tests td.col-test { font-weight: 700; color: var(--ink); }
+        .print-tests td.col-result {
+          font-weight: 800; color: var(--navy-2);
+          font-family: 'Consolas', 'Monaco', monospace;
+        }
+        .print-tests td.col-range { color: var(--muted); }
+        .print-empty { text-align: center; color: #888; font-style: italic; padding: 18px; }
+
+        /* ── SIGNATURE (normal flow → end of last page) ── */
+        .signature-row {
+          display: flex; justify-content: flex-end;
+          margin-top: 8mm; padding-top: 4mm;
+          page-break-inside: avoid;
+        }
+        .signature-box { text-align: center; width: 230px; }
+        .signature-box img {
+          max-width: 200px; max-height: 70px;
+          object-fit: contain; display: block; margin: 0 auto 4px;
+        }
+        .signature-box .sig-line {
+          border-top: 1.5px solid var(--navy);
+          margin-top: 4px; padding-top: 5px;
+          font-size: 11px; font-weight: 800;
+          text-transform: uppercase; letter-spacing: .8px;
+          color: var(--navy);
+        }
+
+        .medico-note {
+          margin-top: 4mm; padding-top: 3mm;
+          border-top: 1px dashed var(--line);
+          text-align: center;
+          font-size: 11.5px; font-weight: 800;
+          color: var(--red); letter-spacing: .3px;
+          page-break-inside: avoid;
+        }
+      </style>
+    </head>
+    <body>
+
+      <!-- FIXED page frame (repeats on every page) -->
+      <div class="page-frame">
+        <div class="navy-outer"></div>
+        <div class="gold-inner"></div>
+
+        <!-- Bottom-left corner accent -->
+        <div class="corner-accent left">
+          <svg viewBox="0 0 150 140" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0,140 L0,80 C25,95 45,115 60,140 Z" fill="#a30f18"/>
+            <path d="M0,110 C35,115 75,128 110,140 L0,140 Z" fill="#c99a2e" opacity="0.9"/>
+            <path d="M0,100 C45,110 95,125 145,140" fill="none" stroke="#c99a2e" stroke-width="4"/>
+            <path d="M0,70 C30,85 50,110 70,140" fill="none" stroke="#fff" stroke-width="2" opacity="0.6"/>
+          </svg>
+        </div>
+
+        <!-- Bottom-right corner accent (mirrored) -->
+        <div class="corner-accent right">
+          <svg viewBox="0 0 150 140" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0,140 L0,80 C25,95 45,115 60,140 Z" fill="#a30f18"/>
+            <path d="M0,110 C35,115 75,128 110,140 L0,140 Z" fill="#c99a2e" opacity="0.9"/>
+            <path d="M0,100 C45,110 95,125 145,140" fill="none" stroke="#c99a2e" stroke-width="4"/>
+            <path d="M0,70 C30,85 50,110 70,140" fill="none" stroke="#fff" stroke-width="2" opacity="0.6"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- FIXED watermark (repeats behind content on every page) -->
+      <div class="watermark">
+        <img src="${PRINT_WATERMARK}" alt="">
+      </div>
+
+      <!-- NORMAL-FLOW content (paginates naturally) -->
+      <div class="content">
+
+        <!-- Header — appears on page 1 only -->
+        <div class="print-header">
+          <img src="${PRINT_HEADER_IMG}" alt="Reshmi Diagnostic Centre">
+        </div>
+
+        <!-- Patient details -->
+        <table class="patient-block">
+          <tr>
+            <td style="width:25%">
+              <span class="lbl">Name</span>
+              <span class="val name">${escapeHtml(item.name || '—')}</span>
+            </td>
+            <td style="width:25%">
+              <span class="lbl">Report Id</span>
+              <span class="val uid">${escapeHtml(item.uniqueId || '—')}</span>
+            </td>
+            <td style="width:12%">
+              <span class="lbl">Age</span>
+              <span class="val">${escapeHtml(item.age || '—')}</span>
+            </td>
+            <td style="width:13%">
+              <span class="lbl">Sex</span>
+              <span class="val">${escapeHtml(item.sex || '—')}</span>
+            </td>
+            <td style="width:25%">
+              <span class="lbl">Specimen</span>
+              <span class="val">${escapeHtml(item.specimen || '—')}</span>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <span class="lbl">Date</span>
+              <span class="val">${escapeHtml(item.date || '—')}</span>
+            </td>
+            <td>
+              <span class="lbl">Time</span>
+              <span class="val">${escapeHtml(item.time || '—')}</span>
+            </td>
+            <td colspan="3">
+              <span class="lbl">Referred by Doctor</span>
+              <span class="val">${escapeHtml(item.doctor || '—')}</span>
+            </td>
+          </tr>
+        </table>
+
+        <!-- Tests -->
+        <div>
+          <h2 class="section-title">Investigation Results</h2>
+          <table class="print-tests">
+            <thead>
+              <tr>
+                <th>Sr. No</th>
+                <th>Test</th>
+                <th>Result</th>
+                <th>Normal Range</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${testsHtml}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Signature -->
+        <div class="signature-row">
+          <div class="signature-box">
+            <img src="${PRINT_SIGN_IMG}" alt="Signature">
+            <div class="sig-line">Authorised Signatory</div>
+          </div>
+        </div>
+
+        <!-- Red note -->
+        <div class="medico-note">
+          Note: This Report Medico-Legal Purpose, Please Co Relate with Clinic Purpose
+        </div>
+
+      </div>
+    </body>
+    </html>
+  `;
+
+  const iframe = document.createElement('iframe');
+  iframe.style.position = 'fixed';
+  iframe.style.right = '0';
+  iframe.style.bottom = '0';
+  iframe.style.width = '0';
+  iframe.style.height = '0';
+  iframe.style.border = '0';
+  iframe.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(iframe);
+
+  const doc = iframe.contentWindow.document;
+  doc.open();
+  doc.write(printHtml);
+  doc.close();
+
+  let printed = false;
+  const triggerPrint = () => {
+    if (printed) return;
+    printed = true;
+    try {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+    } catch (err) {
+      showToast('Print failed: ' + err.message, 'error');
+    }
+    setTimeout(() => {
+      if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+    }, 2000);
+  };
+
+  const imgs = iframe.contentWindow.document.images;
+  let pending = 0;
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    setTimeout(triggerPrint, 250);
+  };
+
+  if (imgs && imgs.length) {
+    for (let i = 0; i < imgs.length; i++) {
+      if (!imgs[i].complete) {
+        pending++;
+        imgs[i].addEventListener('load', () => { if (--pending <= 0) finish(); });
+        imgs[i].addEventListener('error', () => { if (--pending <= 0) finish(); });
+      }
+    }
+  }
+  if (pending === 0) {
+    if (iframe.contentWindow.document.readyState === 'complete') finish();
+    else iframe.contentWindow.addEventListener('load', finish);
+  }
+  setTimeout(finish, 4000);
+}
+
+printBtn.addEventListener('click', () => {
+  if (!currentDetailItem) {
+    showToast('No report selected to print', 'error');
+    return;
+  }
+  setBtnLoading(printBtn, true);
+  try {
+    printCurrentReport();
+  } catch (err) {
+    showToast('Print failed: ' + err.message, 'error');
+  } finally {
+    // Print dialog is synchronous-ish; release spinner shortly after
+    setTimeout(() => setBtnLoading(printBtn, false), 1200);
+  }
+});
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+(async function boot() {
+  dateInput.value = todayISO();
+  timeInput.value = nowHHMM24();
+  buildTestRows();
+
+  const cachedReports = getCachedReports();
+  if (cachedReports && cachedReports.data) {
+    reports = cachedReports.data;
+    lastFetchHash = hashData(reports);
+    renderTable();
+    setSyncState('ok', 'Cached');
+  }
+  const cachedDetails = getCachedDetails();
+  if (cachedDetails && cachedDetails.data) {
+    detailsCache = cachedDetails.data;
+  }
+
+  await loadDetails();
+  await fetchReports({ silent: !!cachedReports });
+  startBackgroundRefresh();
+})();
+</script>
+</body>
+</html>

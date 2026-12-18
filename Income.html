@@ -1,0 +1,2072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab · Income</title>
+<style>
+  /* ============================================================
+     THEME TOKENS
+     ============================================================ */
+  :root {
+    --bg: #0b0b10; --bg-2: #13131a; --bg-3: #1a1a23;
+    --surface: rgba(255,255,255,0.045);
+    --surface-2: rgba(255,255,255,0.08);
+    --surface-hover: rgba(255,255,255,0.06);
+    --border: rgba(255,255,255,0.10);
+    --border-strong: rgba(255,255,255,0.18);
+    --text: #f5f5f8; --text-2: #b9b9c6; --text-3: #7c7c8a;
+    --accent: #e50914; --accent-2: #ff1f2a;
+    --accent-glow: rgba(229,9,20,0.40);
+    --gold: #ffc107; --gold-2: #ffdb4d;
+    --gold-glow: rgba(255,193,7,0.35);
+    --gold-soft: rgba(255,193,7,0.14);
+    --green: #4ade80; --blue: #60a5fa; --red: #ff6b6b;
+    --shadow: 0 14px 44px rgba(0,0,0,0.55);
+    --shadow-sm: 0 4px 16px rgba(0,0,0,0.35);
+    --shadow-gold: 0 6px 22px rgba(255,193,7,0.28);
+    color-scheme: dark;
+  }
+  html[data-theme="light"] {
+    --bg: #f3f3f7; --bg-2: #ffffff; --bg-3: #ececf2;
+    --surface: rgba(0,0,0,0.035);
+    --surface-2: rgba(0,0,0,0.065);
+    --surface-hover: rgba(0,0,0,0.05);
+    --border: rgba(0,0,0,0.09);
+    --border-strong: rgba(0,0,0,0.16);
+    --text: #14141a; --text-2: #4c4c58; --text-3: #8a8a96;
+    --accent: #d4080f; --accent-2: #e50914;
+    --accent-glow: rgba(212,8,15,0.28);
+    --gold: #b8860b; --gold-2: #d4a017;
+    --gold-glow: rgba(184,134,11,0.28);
+    --gold-soft: rgba(184,134,11,0.14);
+    --green: #15803d; --blue: #1d4ed8; --red: #dc2626;
+    --shadow: 0 14px 44px rgba(0,0,0,0.14);
+    --shadow-sm: 0 4px 16px rgba(0,0,0,0.08);
+    --shadow-gold: 0 6px 22px rgba(184,134,11,0.22);
+    color-scheme: light;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; scrollbar-width:none; -ms-overflow-style:none; }
+  *::-webkit-scrollbar { width:0; height:0; display:none; background:transparent; }
+  html, body {
+    height:100%; font-family:'Segoe UI', system-ui, -apple-system, sans-serif;
+    color:var(--text); background:var(--bg);
+    transition: background .35s, color .35s;
+    overflow-y:auto; overflow-x:hidden;
+  }
+  body { min-height:100vh; }
+
+  /* TOPBAR */
+  .topbar {
+    position:sticky; top:0; height:62px; padding:0 20px;
+    display:flex; align-items:center; gap:12px;
+    background:var(--bg-2); border-bottom:1px solid var(--border);
+    z-index:50; box-shadow:0 2px 12px rgba(0,0,0,.15);
+  }
+  .back-btn {
+    width:38px; height:38px; border:1px solid var(--border);
+    background:var(--surface); color:var(--text); border-radius:10px;
+    cursor:pointer; display:flex; align-items:center; justify-content:center;
+    transition: all .2s; flex-shrink:0;
+  }
+  .back-btn:hover { background:var(--surface-2); border-color:var(--border-strong); }
+  .back-btn:active { transform:scale(.92); }
+  .back-btn svg {
+    width:18px; height:18px; stroke:currentColor; fill:none;
+    stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round;
+  }
+  .topbar-title { font-size:1.05rem; font-weight:700; flex:1; letter-spacing:-.3px; }
+  .topbar-title .accent {
+    background:linear-gradient(100deg, var(--gold), var(--gold-2));
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+    font-weight:800;
+  }
+  .topbar-title .gold-dot {
+    display:inline-block; width:7px; height:7px;
+    background:var(--gold); border-radius:50%;
+    margin:0 6px 2px 8px; box-shadow:0 0 10px var(--gold-glow);
+  }
+  .sync-badge {
+    display:inline-flex; align-items:center; gap:5px; padding:4px 9px;
+    border-radius:20px; font-size:.66rem; font-weight:700;
+    text-transform:uppercase; letter-spacing:.5px;
+    background:var(--surface); border:1px solid var(--border);
+    color:var(--text-3); white-space:nowrap; transition:all .3s;
+  }
+  .sync-badge .dot {
+    width:6px; height:6px; border-radius:50%; background:var(--green);
+    box-shadow:0 0 8px rgba(74,222,128,.7); animation:pulse 1.8s ease-in-out infinite;
+  }
+  .sync-badge.syncing .dot { background:var(--gold); box-shadow:0 0 8px var(--gold-glow); }
+  .sync-badge.error .dot { background:var(--red); box-shadow:0 0 8px rgba(255,107,107,.6); animation:none; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+  /* PAGE / VIEWS */
+  .page { max-width:1240px; margin:0 auto; padding:20px 18px 80px; }
+  .view { display:none; animation:fadeIn .35s ease; }
+  .view.active { display:block; }
+  @keyframes fadeIn { from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:translateY(0)} }
+
+  /* ACTION BAR */
+  .action-bar {
+    display:flex; flex-wrap:wrap; gap:10px; align-items:center;
+    margin-bottom:16px;
+  }
+  .btn {
+    padding:11px 16px; border-radius:11px; font-size:.86rem; font-weight:600;
+    font-family:inherit; cursor:pointer; display:inline-flex; align-items:center; gap:8px;
+    transition: transform .15s, box-shadow .2s, background .2s, border-color .2s;
+    border:1.5px solid var(--border); background:var(--surface); color:var(--text);
+    white-space:nowrap;
+  }
+  .btn:hover { background:var(--surface-2); border-color:var(--border-strong); transform:translateY(-1px); }
+  .btn:active { transform:translateY(0) scale(.97); }
+  .btn svg {
+    width:16px; height:16px; stroke:currentColor; fill:none;
+    stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round;
+  }
+  .btn-primary {
+    background:linear-gradient(135deg, var(--gold), var(--gold-2));
+    color:#1a1a1f; border:none; box-shadow:var(--shadow-gold);
+  }
+  .btn-primary:hover { box-shadow:0 8px 26px rgba(255,193,7,.55); }
+  .btn[disabled] { opacity:.55; cursor:not-allowed; transform:none; }
+  .spacer { flex:1; }
+
+  /* SEARCH */
+  .search-wrap { position:relative; margin-bottom:16px; }
+  .search-wrap input {
+    width:100%; padding:14px 44px 14px 48px; border-radius:12px;
+    border:1.5px solid var(--border); background:var(--bg-2); color:var(--text);
+    font-size:.95rem; font-family:inherit; outline:none;
+    transition: border-color .25s, box-shadow .25s;
+    box-shadow:var(--shadow-sm);
+  }
+  .search-wrap input::placeholder { color:var(--text-3); }
+  .search-wrap input:focus { border-color:var(--gold); box-shadow:0 0 0 4px var(--gold-glow), var(--shadow-sm); }
+  .search-icon {
+    position:absolute; left:16px; top:50%; transform:translateY(-50%);
+    width:20px; height:20px; stroke:var(--text-3); fill:none; stroke-width:2.5;
+    stroke-linecap:round; stroke-linejoin:round; pointer-events:none;
+  }
+  .search-clear {
+    position:absolute; right:10px; top:50%; transform:translateY(-50%);
+    width:28px; height:28px; border:none; background:transparent; color:var(--text-3);
+    border-radius:8px; cursor:pointer; display:none; align-items:center; justify-content:center;
+    transition: background .2s, color .2s;
+  }
+  .search-clear:hover { background:var(--surface-2); color:var(--gold); }
+  .search-clear svg { width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:3; stroke-linecap:round; }
+  .search-wrap.has-value .search-clear { display:flex; }
+
+  /* LIST TABLE */
+  .table-wrap {
+    background:var(--bg-2); border:1px solid var(--border);
+    border-radius:14px; overflow:hidden; box-shadow:var(--shadow-sm);
+  }
+  table { width:100%; border-collapse:collapse; font-size:.9rem; }
+  thead { background:var(--bg-3); }
+  th {
+    padding:14px 16px; text-align:left; font-size:.72rem; font-weight:800;
+    text-transform:uppercase; letter-spacing:1.1px; color:var(--gold);
+    border-bottom:1px solid var(--border-strong); white-space:nowrap;
+  }
+  th.center, td.center { text-align:center; }
+  th.right, td.right { text-align:right; }
+  tbody tr { border-bottom:1px solid var(--border); transition:background .15s; }
+  tbody tr:last-child { border-bottom:none; }
+  tbody tr:hover { background:var(--surface-hover); }
+  td { padding:14px 16px; color:var(--text-2); vertical-align:middle; }
+  td.sr { font-weight:800; color:var(--text); }
+  td.name { color:var(--text); font-weight:600; }
+  td.amount { color:var(--gold); font-weight:700; font-family:'Consolas','Monaco',monospace; white-space:nowrap; }
+
+  .btn-view {
+    padding:7px 14px; border-radius:8px; border:1.5px solid var(--border);
+    background:var(--surface); color:var(--text); font-size:.78rem; font-weight:700;
+    cursor:pointer; display:inline-flex; align-items:center; gap:6px;
+    transition: all .2s; font-family:inherit;
+  }
+  .btn-view:hover {
+    background:var(--gold); border-color:var(--gold); color:#1a1a1f;
+    box-shadow:var(--shadow-gold);
+  }
+  .btn-view svg { width:13px; height:13px; stroke:currentColor; fill:none; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+
+  .empty-state, .loading-state { padding:60px 20px; text-align:center; color:var(--text-3); }
+  .empty-state svg {
+    width:52px; height:52px; stroke:var(--text-3); fill:none; stroke-width:1.5;
+    margin-bottom:14px; opacity:.55;
+  }
+  .empty-state h3 { font-size:1rem; font-weight:700; margin-bottom:4px; color:var(--text-2); }
+  .empty-state p { font-size:.85rem; }
+  .loader {
+    width:38px; height:38px; border:3px solid var(--surface-2);
+    border-top-color:var(--gold); border-radius:50%;
+    animation:spin .8s linear infinite; margin:0 auto 14px;
+  }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  /* FORM HEAD */
+  .form-head { display:flex; align-items:center; gap:12px; margin-bottom:22px; animation:fadeIn .4s ease; }
+  .form-back {
+    width:40px; height:40px; border:1.5px solid var(--border);
+    background:var(--surface); color:var(--text); border-radius:11px;
+    cursor:pointer; display:flex; align-items:center; justify-content:center;
+    transition:all .2s; flex-shrink:0;
+  }
+  .form-back:hover { background:var(--surface-2); border-color:var(--gold); color:var(--gold); }
+  .form-back:active { transform:scale(.94); }
+  .form-back svg { width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+  .form-head h1 { font-size:clamp(1.3rem, 4.5vw, 1.7rem); font-weight:800; letter-spacing:-.5px; }
+  .form-head h1 .gold { color:var(--gold); }
+  .form-head p { font-size:.82rem; color:var(--text-3); margin-top:2px; }
+
+  /* FORM CARD */
+  .form-card {
+    background:var(--bg-2); border:1px solid var(--border);
+    border-radius:16px; padding:26px 24px; box-shadow:var(--shadow-sm);
+    position:relative; overflow:visible; animation:fadeIn .5s ease .05s both;
+  }
+  .form-card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:3px;
+    background:linear-gradient(90deg, transparent, var(--gold), transparent);
+    animation:accentMove 3s ease-in-out infinite; border-radius:16px 16px 0 0;
+  }
+  @keyframes accentMove {
+    0%,100% { opacity:.5; transform:translateX(-30%); }
+    50%     { opacity:1;  transform:translateX(30%); }
+  }
+  .form-card.editing::before {
+    background:linear-gradient(90deg, transparent, var(--gold-2), var(--gold), var(--gold-2), transparent);
+  }
+
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px 16px; }
+  .field { position:relative; min-width:0; }
+  .field-full { grid-column:1 / -1; }
+  .field label {
+    display:block; font-size:.68rem; font-weight:800; text-transform:uppercase;
+    letter-spacing:1px; color:var(--gold); margin-bottom:6px; opacity:.92;
+  }
+  .input-wrap { position:relative; display:flex; align-items:center; }
+  .input-wrap input, .input-wrap textarea, .input-wrap select {
+    width:100%; padding:12px 13px; font-size:.9rem; color:var(--text);
+    background:var(--surface); border:1.5px solid var(--border);
+    border-radius:10px; outline:none; font-family:inherit; resize:vertical;
+    transition: border-color .25s, background .25s, box-shadow .25s;
+  }
+  .input-wrap input::placeholder, .input-wrap textarea::placeholder { color:var(--text-3); font-size:.85rem; }
+  .input-wrap input:focus, .input-wrap textarea:focus, .input-wrap select:focus {
+    border-color:var(--gold); background:var(--surface-2); box-shadow:0 0 0 4px var(--gold-glow);
+  }
+  .input-wrap input[readonly] { opacity:.75; cursor:not-allowed; }
+  .input-wrap.uid input {
+    font-family:'Consolas','Monaco',monospace;
+    font-weight:800; letter-spacing:1.5px; color:var(--gold);
+    text-align:center;
+  }
+  .input-wrap select {
+    appearance:none; -webkit-appearance:none; -moz-appearance:none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b9b9c6' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat:no-repeat; background-position:right 12px center; background-size:14px;
+    padding-right:36px;
+  }
+  html[data-theme="light"] .input-wrap select {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234c4c58' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  }
+  .input-wrap select option { background:var(--bg-3); color:var(--text); }
+
+  /* COMBO BOX */
+  .combo { position:relative; }
+  .combo input {
+    width:100%; padding:12px 36px 12px 13px; font-size:.9rem; color:var(--text);
+    background:var(--surface); border:1.5px solid var(--border); border-radius:10px;
+    outline:none; font-family:inherit;
+    transition: border-color .25s, background .25s, box-shadow .25s;
+  }
+  .combo input::placeholder { color:var(--text-3); }
+  .combo input:focus { border-color:var(--gold); background:var(--surface-2); box-shadow:0 0 0 4px var(--gold-glow); }
+  .combo-arrow {
+    position:absolute; right:11px; top:50%; transform:translateY(-50%);
+    width:14px; height:14px; stroke:var(--text-3); fill:none; stroke-width:2.5;
+    stroke-linecap:round; stroke-linejoin:round; pointer-events:none; transition:transform .25s;
+  }
+  .combo.open .combo-arrow { transform:translateY(-50%) rotate(180deg); }
+  .combo-list {
+    position:absolute; top:calc(100% + 6px); left:0; right:0;
+    background:var(--bg-3); border:1px solid var(--border-strong);
+    border-radius:11px; box-shadow:var(--shadow);
+    max-height:240px; overflow-y:auto; z-index:60; display:none; padding:6px;
+  }
+  .combo.open .combo-list { display:block; animation:dropIn .18s ease; }
+  @keyframes dropIn { from{opacity:0; transform:translateY(-6px)} to{opacity:1; transform:translateY(0)} }
+  .combo-opt {
+    padding:9px 12px; border-radius:8px; font-size:.86rem; color:var(--text-2);
+    cursor:pointer; display:flex; align-items:center; justify-content:space-between;
+    gap:8px; transition: background .15s, color .15s;
+  }
+  .combo-opt:hover, .combo-opt.highlighted { background:var(--surface-2); color:var(--text); }
+  .combo-opt.new { color:var(--gold); font-weight:700; }
+  .combo-empty { padding:12px; font-size:.82rem; color:var(--text-3); text-align:center; }
+
+  /* FORM ACTIONS */
+  .form-actions { display:flex; gap:10px; margin-top:22px; padding-top:20px; border-top:1px solid var(--border); }
+  .btn-submit {
+    flex:1; padding:13px; font-size:.92rem; font-weight:800; letter-spacing:.8px;
+    text-transform:uppercase; color:#1a1a1f;
+    background:linear-gradient(135deg, var(--gold), var(--gold-2));
+    border:none; border-radius:11px; cursor:pointer; position:relative;
+    overflow:hidden; transition: transform .15s, box-shadow .25s;
+    box-shadow:var(--shadow-gold); font-family:inherit;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+  }
+  .btn-submit:hover:not(:disabled) { box-shadow:0 10px 32px rgba(255,193,7,.55); transform:translateY(-2px); }
+  .btn-submit:active:not(:disabled) { transform:translateY(0) scale(.98); }
+  .btn-submit:disabled { opacity:.65; cursor:not-allowed; }
+  .btn-cancel {
+    padding:13px 20px; font-size:.88rem; font-weight:700; letter-spacing:.6px;
+    text-transform:uppercase; color:var(--text-2); background:var(--surface);
+    border:1.5px solid var(--border); border-radius:11px; cursor:pointer;
+    transition:all .2s; font-family:inherit;
+  }
+  .btn-cancel:hover { background:var(--surface-2); color:var(--text); border-color:var(--border-strong); }
+  .spinner {
+    width:16px; height:16px; border:2.5px solid rgba(0,0,0,.25);
+    border-top-color:#1a1a1f; border-radius:50%; animation:spin .7s linear infinite;
+    display:none;
+  }
+  .btn-submit.loading .spinner { display:block; }
+
+  /* DETAIL CARD */
+  .detail-card {
+    background:var(--bg-2); border:1px solid var(--border); border-radius:16px;
+    padding:24px 22px; box-shadow:var(--shadow-sm); animation:fadeIn .5s ease;
+  }
+  .detail-grid {
+    display:grid;
+    grid-template-columns:repeat(3, minmax(0, 1fr));
+    gap:12px 14px;
+  }
+  .detail-item {
+    padding:14px 16px; background:var(--surface); border:1px solid var(--border);
+    border-left:3px solid var(--gold); border-radius:10px;
+    display:flex; flex-direction:column; gap:4px; min-width:0;
+  }
+  .detail-item.full { grid-column:1 / -1; }
+  .detail-item .lbl {
+    font-size:.63rem; font-weight:800; text-transform:uppercase;
+    letter-spacing:1px; color:var(--text-3);
+  }
+  .detail-item .val {
+    font-size:.93rem; font-weight:600; color:var(--text);
+    word-break:break-word; overflow-wrap:anywhere;
+  }
+  .detail-item .val.mono { font-family:'Consolas','Monaco',monospace; color:var(--gold); letter-spacing:1px; }
+
+  .detail-actions {
+    display:grid; grid-template-columns:1fr 1fr; gap:10px;
+    margin-top:22px; padding-top:20px; border-top:1px solid var(--border);
+  }
+  .btn-edit, .btn-delete {
+    padding:13px; border:none; border-radius:11px; font-size:.88rem; font-weight:800;
+    letter-spacing:.6px; text-transform:uppercase; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    transition:all .2s; font-family:inherit;
+  }
+  .btn-edit {
+    background:linear-gradient(135deg, var(--gold), var(--gold-2));
+    color:#1a1a1f; box-shadow: var(--shadow-gold);
+  }
+  .btn-edit:hover { box-shadow:0 10px 30px rgba(255,193,7,.55); transform:translateY(-2px); }
+  .btn-delete {
+    background:linear-gradient(135deg, var(--accent), #a9050d);
+    color:#fff; box-shadow:0 6px 18px var(--accent-glow);
+  }
+  .btn-delete:hover { box-shadow:0 10px 30px rgba(229,9,20,.6); transform:translateY(-2px); }
+  .btn-edit:active, .btn-delete:active { transform:translateY(0) scale(.97); }
+  .btn-edit svg, .btn-delete svg {
+    width:15px; height:15px; stroke:currentColor; fill:none;
+    stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round;
+  }
+
+  /* CONFIRM DIALOG */
+  .confirm-overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,.72);
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    z-index:300; display:none; align-items:center; justify-content:center;
+    padding:20px; opacity:0; transition:opacity .2s;
+  }
+  .confirm-overlay.show { display:flex; opacity:1; }
+  .confirm-box {
+    background:var(--bg-2); border:1px solid var(--border-strong);
+    border-radius:16px; padding:24px; max-width:380px; width:100%;
+    box-shadow:var(--shadow); text-align:center;
+    animation:modalIn .28s cubic-bezier(.22,1,.36,1);
+  }
+  @keyframes modalIn {
+    from{opacity:0; transform:translateY(20px) scale(.97);}
+    to{opacity:1; transform:translateY(0) scale(1);}
+  }
+  .confirm-icon {
+    width:56px; height:56px; border-radius:50%;
+    background:rgba(229,9,20,.15); border:2px solid var(--accent);
+    margin:0 auto 14px; display:flex; align-items:center; justify-content:center;
+  }
+  .confirm-icon svg {
+    width:26px; height:26px; stroke:var(--accent); fill:none;
+    stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round;
+  }
+  .confirm-box h3 { font-size:1.1rem; font-weight:800; margin-bottom:6px; color:var(--text); }
+  .confirm-box p { font-size:.86rem; color:var(--text-2); margin-bottom:20px; line-height:1.5; }
+  .confirm-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .confirm-btn {
+    padding:12px; border-radius:10px; font-size:.85rem; font-weight:800;
+    text-transform:uppercase; letter-spacing:.5px; cursor:pointer; border:none;
+    font-family:inherit; transition:all .2s;
+  }
+  .confirm-btn.cancel { background:var(--surface); color:var(--text-2); border:1.5px solid var(--border); }
+  .confirm-btn.cancel:hover { background:var(--surface-2); color:var(--text); }
+  .confirm-btn.confirm {
+    background:linear-gradient(135deg, var(--accent), #a9050d); color:#fff;
+    box-shadow:0 6px 18px var(--accent-glow);
+  }
+  .confirm-btn.confirm:hover { box-shadow:0 8px 26px rgba(229,9,20,.6); }
+  .confirm-btn:disabled { opacity:.6; cursor:not-allowed; }
+
+  /* TOAST */
+  .toast {
+    position:fixed; bottom:24px; left:50%;
+    transform:translateX(-50%) translateY(120px);
+    background:var(--bg-3); color:var(--text); padding:13px 22px;
+    border-radius:12px; border:1px solid var(--border-strong);
+    box-shadow:var(--shadow); font-size:.88rem; font-weight:600;
+    z-index:9999; max-width:90vw; opacity:0;
+    transition: transform .35s cubic-bezier(.22,1,.36,1), opacity .3s;
+    pointer-events:none; display:flex; align-items:center; gap:8px;
+  }
+  .toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+  .toast.success { border-color:rgba(74,222,128,.5); color:var(--green); }
+  .toast.error   { border-color:rgba(255,107,107,.5); color:var(--red); }
+  .toast.gold    { border-color:var(--gold); color:var(--gold); }
+  .toast svg { width:18px; height:18px; flex-shrink:0; }
+
+  /* SORT DROPDOWN */
+  .sort-wrap {
+    margin-left: auto;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+  .sort-select {
+    appearance: none; -webkit-appearance: none; -moz-appearance: none;
+    padding: 11px 38px 11px 16px;
+    border-radius: 11px; border: 1.5px solid var(--border);
+    background: var(--surface); color: var(--text);
+    font-size: .86rem; font-weight: 600; font-family: inherit;
+    cursor: pointer; transition: all .2s; outline: none; white-space: nowrap;
+  }
+  .sort-select:hover { background: var(--surface-2); border-color: var(--border-strong); }
+  .sort-select:focus { border-color: var(--gold); box-shadow: 0 0 0 4px var(--gold-glow); }
+  .sort-wrap::after {
+    content: ''; position: absolute; right: 15px; top: 50%;
+    width: 8px; height: 8px;
+    border-right: 2.5px solid var(--text-3);
+    border-bottom: 2.5px solid var(--text-3);
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+  }
+  .sort-select option { background: var(--bg-3); color: var(--text); }
+  @media (max-width: 768px) {
+    .sort-wrap { margin-left: 0; width: 100%; }
+    .sort-select { width: 100%; }
+  }
+
+  /* CUSTOM RANGE POPUP */
+  .range-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.72);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    z-index: 320; display: none; align-items: center; justify-content: center;
+    padding: 20px; opacity: 0; transition: opacity .2s;
+  }
+  .range-overlay.show { display: flex; opacity: 1; }
+  .range-box {
+    background: var(--bg-2); border: 1px solid var(--border-strong);
+    border-radius: 16px; padding: 22px 24px;
+    width: 100%; max-width: 860px; max-height: 88vh;
+    display: flex; flex-direction: column;
+    box-shadow: var(--shadow);
+    animation: modalIn .28s cubic-bezier(.22,1,.36,1);
+  }
+  .range-box h3 {
+    font-size: 1.05rem; font-weight: 800; color: var(--text);
+    margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+  }
+  .range-box h3 .gold { color: var(--gold); }
+  .range-form {
+    display: flex; flex-wrap: wrap; gap: 12px;
+    align-items: flex-end; margin-bottom: 14px;
+  }
+  .range-field { display: flex; flex-direction: column; gap: 5px; flex: 1 1 180px; }
+  .range-field label {
+    font-size: .66rem; font-weight: 800; text-transform: uppercase;
+    letter-spacing: .8px; color: var(--gold);
+  }
+  .range-field input {
+    padding: 10px 12px; border-radius: 10px;
+    border: 1.5px solid var(--border); background: var(--surface);
+    color: var(--text); font-size: .88rem; font-family: inherit; outline: none;
+  }
+  .range-field input:focus { border-color: var(--gold); box-shadow: 0 0 0 4px var(--gold-glow); }
+  .range-btn {
+    padding: 10px 18px; border-radius: 10px; border: none;
+    font-size: .82rem; font-weight: 800; text-transform: uppercase;
+    letter-spacing: .5px; cursor: pointer; font-family: inherit;
+    transition: all .2s; white-space: nowrap;
+  }
+  .range-btn.apply {
+    background: linear-gradient(135deg, var(--gold), var(--gold-2));
+    color: #1a1a1f; box-shadow: var(--shadow-gold);
+  }
+  .range-btn.apply:hover { box-shadow: 0 8px 24px rgba(255,193,7,.5); }
+  .range-btn.cancel {
+    background: var(--surface); color: var(--text-2);
+    border: 1.5px solid var(--border);
+  }
+  .range-btn.cancel:hover { background: var(--surface-2); color: var(--text); }
+  .range-table-wrap {
+    overflow: auto; border: 1px solid var(--border);
+    border-radius: 12px; flex: 1; min-height: 120px;
+  }
+  .range-table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+  .range-table thead th {
+    position: sticky; top: 0; background: var(--bg-3); color: var(--gold);
+    text-align: left; padding: 10px 12px; font-size: .68rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: .8px;
+    border-bottom: 1px solid var(--border-strong); white-space: nowrap;
+  }
+  .range-table tbody td {
+    padding: 9px 12px; border-bottom: 1px solid var(--border);
+    color: var(--text-2); vertical-align: middle;
+  }
+  .range-table tbody tr:last-child td { border-bottom: none; }
+  .range-table tbody tr:nth-child(even) td { background: var(--surface); }
+  .range-table td.r-sr { text-align: center; font-weight: 800; color: var(--gold); }
+  .range-table td.r-name { color: var(--text); font-weight: 600; }
+  .range-table td.r-amt { color: var(--gold); font-weight: 800; font-family: 'Consolas','Monaco',monospace; }
+  .range-empty { text-align: center; padding: 30px 16px; color: var(--text-3); font-size: .86rem; }
+  .range-meta { margin-top: 10px; font-size: .76rem; color: var(--text-3); text-align: right; }
+
+  /* MOBILE */
+  @media (max-width:768px) {
+    .topbar { padding:0 14px; height:58px; gap:8px; }
+    .topbar-title { font-size:.92rem; }
+    .sync-badge { font-size:.6rem; padding:3px 7px; }
+    .page { padding:16px 12px 70px; }
+    .action-bar { gap:8px; }
+    .btn { padding:10px 13px; font-size:.8rem; }
+
+    .table-wrap { background:transparent; border:none; box-shadow:none; border-radius:0; }
+    .table-wrap table, .table-wrap thead, .table-wrap tbody,
+    .table-wrap tr, .table-wrap th, .table-wrap td { display:block; }
+    .table-wrap thead { display:none; }
+    .table-wrap tbody tr {
+      background:var(--bg-2); border:1px solid var(--border);
+      border-left:3px solid var(--gold); border-radius:12px;
+      padding:14px; margin-bottom:10px;
+      display:grid;
+      grid-template-columns:auto 1fr auto;
+      grid-template-areas:
+        "sr name action"
+        "party party amount";
+      gap:8px 12px; position:relative; box-shadow:var(--shadow-sm);
+    }
+    .table-wrap td { padding:0; display:flex; flex-direction:column; gap:2px; }
+    .table-wrap td::before {
+      content:attr(data-label); font-size:.6rem; font-weight:800;
+      text-transform:uppercase; letter-spacing:.8px; color:var(--gold); opacity:.85;
+    }
+    .table-wrap td.sr { grid-area:sr; }
+    .table-wrap td.sr::before { content:'SR.'; }
+    .table-wrap td.name { grid-area:name; font-size:1rem; font-weight:700; padding:4px 0; }
+    .table-wrap td.name::before { content:'INCOME'; }
+    .table-wrap td.party { grid-area:party; font-size:.82rem; }
+    .table-wrap td.party::before { content:'PARTY'; }
+    .table-wrap td.amount { grid-area:amount; text-align:right; font-size:.9rem; }
+    .table-wrap td.amount::before { content:'PAID'; text-align:right; }
+    .table-wrap td.action { grid-area:action; align-items:flex-end; }
+    .table-wrap td.action::before { content:''; display:none; }
+    .table-wrap td.action .btn-view { padding:7px 11px; font-size:.72rem; }
+
+    .form-grid { grid-template-columns:1fr 1fr; gap:12px 10px; }
+    .form-card { padding:20px 14px; border-radius:14px; }
+    .form-head h1 { font-size:1.25rem; }
+    .form-head p { font-size:.75rem; }
+    .form-actions { flex-direction:column-reverse; gap:8px; }
+    .btn-cancel { width:100%; }
+
+    /* Detail grid → 2 cols on mobile */
+    .detail-grid { grid-template-columns:1fr 1fr; gap:10px; }
+    .detail-card { padding:18px 14px; }
+    .detail-item { padding:11px 12px; }
+    .detail-item .val { font-size:.86rem; }
+    .detail-actions { gap:8px; }
+    .btn-edit, .btn-delete { padding:12px; font-size:.8rem; }
+  }
+
+  @media (max-width:380px) {
+    .btn { padding:9px 11px; font-size:.75rem; }
+    .topbar-title { font-size:.85rem; }
+    .form-grid { gap:10px 8px; }
+    .detail-grid { gap:8px; }
+    .detail-item { padding:10px; }
+    .detail-item .lbl { font-size:.58rem; }
+    .detail-item .val { font-size:.82rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
+  }
+
+  /* BUTTON SPINNER (Edit / Delete) */
+  .btn-edit, .btn-delete { position: relative; transition: all .2s; }
+  .btn-edit.loading, .btn-delete.loading {
+    pointer-events: none; opacity: 0.85; color: transparent !important;
+  }
+  .btn-edit.loading svg, .btn-delete.loading svg { opacity: 0; }
+  .btn-edit.loading::after, .btn-delete.loading::after {
+    content: ''; position: absolute; top: 50%; left: 50%;
+    width: 16px; height: 16px; margin: -8px 0 0 -8px;
+    border: 2.5px solid rgba(255,255,255,.35);
+    border-top-color: #fff; border-radius: 50%;
+    animation: btnSpin .7s linear infinite;
+  }
+  .btn-edit.loading::after {
+    border-color: rgba(0,0,0,.25); border-top-color: #1a1a1f;
+  }
+  @keyframes btnSpin { to { transform: rotate(360deg); } }
+</style>
+
+<!-- ============ AUTH GUARD ============ -->
+<script>
+(function guard() {
+  'use strict';
+  document.documentElement.style.visibility = 'hidden';
+  const AUTH_KEY = 'rdc_doctor_auth_v1';
+  const REMEMBER_DAYS = 10;
+  const MS_PER_DAY = 24 * 60 * 60 * 1000;
+  const LOGIN_PAGE = 'index.html';
+  function redirectToLogin() {
+    try { window.location.replace(LOGIN_PAGE); } catch (_) { window.location.href = LOGIN_PAGE; }
+  }
+  let valid = false;
+  try {
+    const remRaw = localStorage.getItem(AUTH_KEY);
+    if (remRaw) {
+      try {
+        const r = JSON.parse(remRaw);
+        if (r && r.authed === true) {
+          const age = Date.now() - (Number(r.ts) || 0);
+          if (age >= 0 && age < REMEMBER_DAYS * MS_PER_DAY) valid = true;
+          else localStorage.removeItem(AUTH_KEY);
+        } else localStorage.removeItem(AUTH_KEY);
+      } catch (_) { localStorage.removeItem(AUTH_KEY); }
+    }
+    if (!valid) {
+      const sesRaw = sessionStorage.getItem(AUTH_KEY);
+      if (sesRaw) {
+        try {
+          const s = JSON.parse(sesRaw);
+          if (s && s.authed === true) valid = true;
+          else sessionStorage.removeItem(AUTH_KEY);
+        } catch (_) { sessionStorage.removeItem(AUTH_KEY); }
+      }
+    }
+  } catch (_) { valid = false; }
+  if (!valid) { redirectToLogin(); return; }
+  document.documentElement.style.visibility = 'visible';
+})();
+</script>
+</head>
+<body>
+
+<!-- ============ TOPBAR ============ -->
+<div class="topbar">
+  <button class="back-btn" onclick="location.href='Main.html'" aria-label="Back">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <div class="topbar-title">Income<span class="accent">Records</span><span class="gold-dot"></span>Overview</div>
+  <span class="sync-badge" id="syncBadge" title="Data sync status">
+    <span class="dot"></span>
+    <span id="syncText">Live</span>
+  </span>
+</div>
+
+<div class="page">
+
+  <!-- ============ LIST VIEW ============ -->
+  <div class="view active" id="viewList">
+    <div class="action-bar">
+      <button class="btn btn-primary" id="addBtn">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Income
+      </button>
+      <button class="btn" id="refreshBtn">
+        <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        Refresh
+      </button>
+      <div class="sort-wrap">
+        <select class="sort-select" id="sortSelect" aria-label="Sort income by date">
+          <option value="all">Sort · All</option>
+          <option value="today">Today</option>
+          <option value="yesterday">Yesterday</option>
+          <option value="dayBefore">Day after Yesterday</option>
+          <option value="thisWeek">This Week</option>
+          <option value="last7">Last 7 Days</option>
+          <option value="thisMonth">This Month</option>
+          <option value="last30">Last 30 Days</option>
+          <option value="custom">Custom Range…</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="search-wrap" id="searchWrap">
+      <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="searchInput" placeholder="Search by income, party, mobile or mode…" autocomplete="off">
+      <button class="search-clear" id="searchClear" aria-label="Clear search">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="table-wrap">
+      <div id="tableContent">
+        <div class="loading-state">
+          <div class="loader"></div>
+          <p>Loading income records…</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ FORM VIEW ============ -->
+  <div class="view" id="viewForm">
+    <div class="form-head">
+      <button class="form-back" id="formBackBtn" aria-label="Back">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div>
+        <h1 id="formTitle">Add <span class="gold">Income</span></h1>
+        <p id="formSubtitle">Fill income details</p>
+      </div>
+    </div>
+
+    <div class="form-card" id="formCard">
+      <form id="incomeForm" autocomplete="off" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label>Sr. No</label>
+            <div class="input-wrap">
+              <input type="text" id="srNoInput" placeholder="Auto" readonly>
+            </div>
+          </div>
+          <div class="field">
+            <label>Academic Year</label>
+            <div class="input-wrap">
+              <input type="text" id="academicYearInput" placeholder="Auto" readonly>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Date</label>
+            <div class="input-wrap">
+              <input type="date" id="dateInput">
+            </div>
+          </div>
+          <div class="field">
+            <label>Income Name</label>
+            <div class="input-wrap">
+              <input type="text" id="incomeNameInput" placeholder="e.g. Consultation fee">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Party Name</label>
+            <div class="combo" id="comboParty">
+              <input type="text" id="partyInput" placeholder="Type or pick a party…" autocomplete="off" spellcheck="false">
+              <svg class="combo-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+              <div class="combo-list" id="partyList"></div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Mobile No</label>
+            <div class="input-wrap">
+              <input type="tel" id="mobileInput" placeholder="10-digit mobile" inputmode="numeric" maxlength="10">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Mode</label>
+            <div class="input-wrap">
+              <select id="modeInput">
+                <option value="">Select mode…</option>
+                <option>Cash</option>
+                <option>UPI</option>
+                <option>Bank Transfer</option>
+                <option>Cheque</option>
+              </select>
+            </div>
+          </div>
+          <div class="field" id="extraModeField" style="display:none;">
+            <label id="extraModeLabel">Reference</label>
+            <div class="input-wrap">
+              <input type="text" id="extraModeInput" placeholder="">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Paid Amount</label>
+            <div class="input-wrap">
+              <input type="number" id="paidAmountInput" placeholder="0" min="0" step="0.01" inputmode="decimal">
+            </div>
+          </div>
+          <div class="field">
+            <label>Total Amount</label>
+            <div class="input-wrap">
+              <input type="number" id="totalAmountInput" placeholder="0" min="0" step="0.01" inputmode="decimal">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Balance Amount</label>
+            <div class="input-wrap">
+              <input type="text" id="balanceAmountInput" placeholder="Auto" readonly>
+            </div>
+          </div>
+          <div class="field"></div>
+
+          <div class="field field-full">
+            <label>Note</label>
+            <div class="input-wrap">
+              <textarea id="noteInput" rows="3" placeholder="Optional note…"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" id="formCancelBtn">Cancel</button>
+          <button type="submit" class="btn-submit" id="submitBtn">
+            <span class="btn-label">Save Income</span>
+            <span class="spinner"></span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ DETAIL VIEW ============ -->
+  <div class="view" id="viewDetail">
+    <div class="form-head">
+      <button class="form-back" id="detailBackBtn" aria-label="Back">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div>
+        <h1>Income <span class="gold">Details</span></h1>
+        <p>Review, edit or delete this income record</p>
+      </div>
+    </div>
+    <div class="detail-card">
+      <div class="detail-grid" id="detailGrid"></div>
+      <div class="detail-actions">
+        <button class="btn-edit" id="editBtn">
+          <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Edit Income
+        </button>
+        <button class="btn-delete" id="deleteBtn">
+          <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          Delete Income
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CUSTOM RANGE POPUP ============ -->
+<div class="range-overlay" id="rangeDialog">
+  <div class="range-box">
+    <h3>📅 Custom <span class="gold">Range</span></h3>
+    <div class="range-form">
+      <div class="range-field">
+        <label>From Date</label>
+        <input type="date" id="rangeFrom">
+      </div>
+      <div class="range-field">
+        <label>To Date</label>
+        <input type="date" id="rangeTo">
+      </div>
+      <button type="button" class="range-btn apply" id="rangeApply">Show</button>
+      <button type="button" class="range-btn cancel" id="rangeClose">Close</button>
+    </div>
+    <div class="range-table-wrap">
+      <table class="range-table">
+        <thead>
+          <tr>
+            <th style="width:48px;">Sr. No</th>
+            <th>Income Name</th>
+            <th>Party Name</th>
+            <th>Paid Amount</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="rangeTableBody">
+          <tr><td colspan="5" class="range-empty">Choose a date range and click <b>Show</b>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="range-meta" id="rangeMeta"></div>
+  </div>
+</div>
+
+<!-- ============ CONFIRM DIALOG ============ -->
+<div class="confirm-overlay" id="confirmDialog">
+  <div class="confirm-box">
+    <div class="confirm-icon">
+      <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+    </div>
+    <h3>Delete this income?</h3>
+    <p>This action cannot be undone. The row will be removed from Google Sheets and Sr. No will be re-numbered automatically.</p>
+    <div class="confirm-actions">
+      <button class="confirm-btn cancel" id="confirmCancel">Cancel</button>
+      <button class="confirm-btn confirm" id="confirmDelete">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TOAST ============ -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   CONFIG
+   ============================================================ */
+const CONFIG = {
+  API_URL: 'https://script.google.com/macros/s/AKfycbzpL75gSWIv6RmOjK1ZVEtersbpemKpGpfzPFM9NG_deqXCmYBOunsAVJZoRiEHSnlM/exec',
+  SPREADSHEET_ID: '1u2YkqTdHG495UlRYmOn4RbpOUuS-oIJp5EUT2l_nX8Y',
+  INCOME_SHEET: 'Income',
+  DETAILS_SHEET: 'Details',
+  THEME_KEY: 'rdc_theme',
+  INCOME_CACHE_KEY: 'lab_income_cache_v1',
+  DETAILS_CACHE_KEY: 'lab_details_cache_v1',
+  CACHE_TTL: 3 * 60 * 1000,
+  BACKGROUND_REFRESH_MS: 20000,
+};
+
+/* ============================================================
+   DOM
+   ============================================================ */
+const $ = (id) => document.getElementById(id);
+
+const viewList   = $('viewList');
+const viewForm   = $('viewForm');
+const viewDetail = $('viewDetail');
+
+const tableContent = $('tableContent');
+const searchWrap   = $('searchWrap');
+const searchInput  = $('searchInput');
+const searchClear  = $('searchClear');
+
+const form         = $('incomeForm');
+const formTitle    = $('formTitle');
+const formSubtitle = $('formSubtitle');
+const formCard     = $('formCard');
+const srNoInput    = $('srNoInput');
+const academicYearInput = $('academicYearInput');
+const dateInput    = $('dateInput');
+const incomeNameInput = $('incomeNameInput');
+const partyInput   = $('partyInput');
+const mobileInput  = $('mobileInput');
+const modeInput    = $('modeInput');
+const extraModeField = $('extraModeField');
+const extraModeLabel = $('extraModeLabel');
+const extraModeInput = $('extraModeInput');
+const paidAmountInput  = $('paidAmountInput');
+const totalAmountInput = $('totalAmountInput');
+const balanceAmountInput = $('balanceAmountInput');
+const noteInput    = $('noteInput');
+const submitBtn    = $('submitBtn');
+
+const detailGrid   = $('detailGrid');
+const editBtn      = $('editBtn');
+const deleteBtn    = $('deleteBtn');
+
+const confirmDialog = $('confirmDialog');
+const confirmCancel = $('confirmCancel');
+const confirmDelete = $('confirmDelete');
+
+const syncBadge = $('syncBadge');
+const syncText  = $('syncText');
+const toast     = $('toast');
+
+const sortSelect  = $('sortSelect');
+const rangeDialog = $('rangeDialog');
+const rangeFrom   = $('rangeFrom');
+const rangeTo     = $('rangeTo');
+const rangeApply  = $('rangeApply');
+const rangeClose  = $('rangeClose');
+const rangeTableBody = $('rangeTableBody');
+const rangeMeta   = $('rangeMeta');
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let incomes = [];
+let partiesCache = [];
+let currentDetailItem = null;
+let pendingDeleteItem = null;
+let bgTimer = null;
+let lastFetchHash = '';
+let highlightedPartyIdx = -1;
+
+let formMode = 'add';
+let editingItem = null;
+let editingFromDetail = false;
+
+/* ============================================================
+   THEME — synced from Main.html Setting
+   ============================================================ */
+function getSystemTheme() {
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+}
+function initTheme() {
+  let saved = null;
+  try { saved = localStorage.getItem(CONFIG.THEME_KEY); } catch (_) {}
+  applyTheme(saved === 'dark' || saved === 'light' ? saved : getSystemTheme());
+}
+initTheme();
+
+window.addEventListener('storage', (e) => {
+  if (e.key === CONFIG.THEME_KEY) {
+    const v = e.newValue;
+    applyTheme(v === 'dark' || v === 'light' ? v : getSystemTheme());
+  }
+});
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+  let saved = null;
+  try { saved = localStorage.getItem(CONFIG.THEME_KEY); } catch (_) {}
+  if (!saved) applyTheme(e.matches ? 'dark' : 'light');
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    let saved = null;
+    try { saved = localStorage.getItem(CONFIG.THEME_KEY); } catch (_) {}
+    applyTheme(saved === 'dark' || saved === 'light' ? saved : getSystemTheme());
+  }
+});
+
+/* ============================================================
+   TOAST / SYNC
+   ============================================================ */
+let toastTimer;
+function showToast(msg, type = 'success') {
+  clearTimeout(toastTimer);
+  const icon = type === 'error'
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  toast.innerHTML = icon + '<span>' + msg + '</span>';
+  toast.className = 'toast show ' + type;
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+}
+function setSyncState(state, text) {
+  syncBadge.classList.remove('syncing', 'error');
+  if (state === 'syncing') syncBadge.classList.add('syncing');
+  else if (state === 'error') syncBadge.classList.add('error');
+  syncText.textContent = text;
+}
+
+/* ============================================================
+   BUTTON LOADING HELPER
+   ============================================================ */
+function setBtnLoading(btn, isLoading) {
+  if (!btn) return;
+  if (isLoading) { btn.classList.add('loading'); btn.disabled = true; }
+  else { btn.classList.remove('loading'); btn.disabled = false; }
+}
+
+/* ============================================================
+   VIEW SWITCHER
+   ============================================================ */
+function switchView(name) {
+  viewList.classList.toggle('active', name === 'list');
+  viewForm.classList.toggle('active', name === 'form');
+  viewDetail.classList.toggle('active', name === 'detail');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+$('formBackBtn').addEventListener('click', () => {
+  if (formMode === 'edit' && editingFromDetail) { switchView('detail'); resetFormMode(); }
+  else { switchView('list'); resetFormMode(); }
+});
+$('formCancelBtn').addEventListener('click', () => {
+  if (formMode === 'edit' && editingFromDetail) { switchView('detail'); resetFormMode(); }
+  else { switchView('list'); resetFormMode(); }
+});
+$('detailBackBtn').addEventListener('click', () => switchView('list'));
+
+/* ============================================================
+   DATE HELPERS
+   ============================================================ */
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function formatDateDDMonYY(dateStr) {
+  if (!dateStr) return '';
+  const s = String(dateStr).trim();
+  const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (iso) {
+    const [, y, mo, d] = iso;
+    if (y === '1899') return '';
+    return `${d}-${MONTHS[parseInt(mo,10)-1]}-${y.slice(-2)}`;
+  }
+  if (/^\d{2}-[A-Za-z]{3}-\d{2}$/.test(s)) return s;
+  const dm = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+  if (dm) {
+    return `${String(dm[1]).padStart(2,'0')}-${MONTHS[parseInt(dm[2],10)-1]}-${dm[3].slice(-2)}`;
+  }
+  const d = new Date(s);
+  if (!isNaN(d)) {
+    if (d.getFullYear() === 1899) return '';
+    return `${String(d.getDate()).padStart(2,'0')}-${MONTHS[d.getMonth()]}-${String(d.getFullYear()).slice(-2)}`;
+  }
+  return '';
+}
+
+function toISOForInput(dateStr) {
+  if (!dateStr) return '';
+  if (/^\d{4}-\d{2}-\d{2}/.test(dateStr)) {
+    if (dateStr.slice(0, 4) === '1899') return '';
+    return dateStr.slice(0, 10);
+  }
+  const m = String(dateStr).trim().match(/^(\d{2})-([A-Za-z]{3})-(\d{2})$/);
+  if (m) {
+    const monIdx = MONTHS.findIndex(x => x.toLowerCase() === m[2].toLowerCase());
+    if (monIdx >= 0) return `20${m[3]}-${String(monIdx+1).padStart(2,'0')}-${m[1]}`;
+  }
+  const d = new Date(dateStr);
+  if (!isNaN(d) && d.getFullYear() !== 1899) return d.toISOString().slice(0, 10);
+  return '';
+}
+
+function todayISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+/* Financial year: Apr–Mar → e.g. "2025-26" */
+function currentAcademicYear() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = now.getMonth(); // 0 = Jan
+  const startYear = m >= 3 ? y : y - 1; // April is month 3
+  return `${startYear}-${String((startYear + 1) % 100).padStart(2, '0')}`;
+}
+
+/* Parse report/income date → Date */
+function parseReportDate(str) {
+  if (!str) return null;
+  const s = String(str).trim();
+  const m1 = s.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{2,4})$/);
+  if (m1) {
+    const monIdx = MONTHS.findIndex(x => x.toLowerCase() === m1[2].toLowerCase());
+    if (monIdx >= 0) {
+      const y = m1[3].length === 2 ? 2000 + Number(m1[3]) : Number(m1[3]);
+      return new Date(y, monIdx, Number(m1[1]));
+    }
+  }
+  const m2 = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (m2) return new Date(Number(m2[3]), Number(m2[2]) - 1, Number(m2[1]));
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
+    if (s.slice(0, 4) === '1899') return null;
+    const d = new Date(s);
+    return isNaN(d) ? null : d;
+  }
+  const d = new Date(s);
+  return isNaN(d) || d.getFullYear() === 1899 ? null : d;
+}
+
+function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+
+function resolveSortRange(value) {
+  const now = startOfDay(new Date());
+  switch (value) {
+    case 'today': return { from: now, to: addDays(now, 1) };
+    case 'yesterday': return { from: addDays(now, -1), to: now };
+    case 'dayBefore': return { from: addDays(now, -2), to: addDays(now, -1) };
+    case 'thisWeek': {
+      const dow = now.getDay();
+      const mondayOffset = dow === 0 ? -6 : 1 - dow;
+      return { from: addDays(now, mondayOffset), to: addDays(now, 1) };
+    }
+    case 'last7': return { from: addDays(now, -6), to: addDays(now, 1) };
+    case 'thisMonth': return { from: new Date(now.getFullYear(), now.getMonth(), 1), to: addDays(now, 1) };
+    case 'last30': return { from: addDays(now, -29), to: addDays(now, 1) };
+    default: return null;
+  }
+}
+
+function sortLabelFor(v) {
+  return ({
+    today: 'Today', yesterday: 'Yesterday', dayBefore: 'Day after Yesterday',
+    thisWeek: 'This Week', last7: 'Last 7 Days', thisMonth: 'This Month', last30: 'Last 30 Days'
+  })[v] || 'All';
+}
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function hashData(d) { try { return JSON.stringify(d); } catch (_) { return ''; } }
+
+function formatAmount(num) {
+  if (num === '' || num === null || num === undefined) return '—';
+  const n = Number(num);
+  if (isNaN(n)) return String(num);
+  return n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+}
+
+/* ============================================================
+   CACHE
+   ============================================================ */
+function getCachedIncomes() {
+  try {
+    const raw = localStorage.getItem(CONFIG.INCOME_CACHE_KEY);
+    if (!raw) return null;
+    const p = JSON.parse(raw);
+    if (!p.ts || !Array.isArray(p.data)) return null;
+    return p;
+  } catch (_) { return null; }
+}
+function setCachedIncomes(data) {
+  try { localStorage.setItem(CONFIG.INCOME_CACHE_KEY, JSON.stringify({ ts: Date.now(), data })); } catch (_) {}
+}
+function getCachedDetails() {
+  try {
+    const raw = localStorage.getItem(CONFIG.DETAILS_CACHE_KEY);
+    if (!raw) return null;
+    const p = JSON.parse(raw);
+    if (!p.ts || !p.data) return null;
+    return p;
+  } catch (_) { return null; }
+}
+function setCachedDetails(data) {
+  try { localStorage.setItem(CONFIG.DETAILS_CACHE_KEY, JSON.stringify({ ts: Date.now(), data })); } catch (_) {}
+}
+
+/* ============================================================
+   NORMALISE INCOME
+   ============================================================ */
+function normalizeIncomes(rows) {
+  return rows.map((row, i) => {
+    const find = (names) => {
+      const key = Object.keys(row).find(k =>
+        names.some(n => k.toString().trim().toLowerCase().replace(/[\s._-]/g, '') === n.toLowerCase().replace(/[\s._-]/g, ''))
+      );
+      return key ? row[key] : '';
+    };
+    const rawDate = find(['Date']);
+    const mode = String(find(['Mode']) || '').trim();
+    return {
+      rowIndex: i + 2,
+      sr: find(['Sr. No', 'Sr No', 'SrNo', 'S.No', 'Serial No']) || (i + 1),
+      academicYear: String(find(['Academic Year', 'AcademicYear', 'AY']) || '').trim(),
+      date: formatDateDDMonYY(rawDate),
+      rawDate: rawDate,
+      incomeName: String(find(['Income Name', 'IncomeName', 'Income']) || '').trim(),
+      partyName: String(find(['Party Name', 'PartyName', 'Customer Name']) || '').trim(),
+      mobile: String(find(['Mobile No', 'Mobile', 'Phone']) || '').trim(),
+      mode: mode,
+      upiRef: String(find(['UPI Transaction Ref No', 'UPIRef', 'UPI Ref']) || '').trim(),
+      bankRef: String(find(['Bank Transaction Ref No', 'BankRef', 'Bank Ref']) || '').trim(),
+      chequeNo: String(find(['Cheque No', 'ChequeNo', 'Cheque']) || '').trim(),
+      paidAmount: find(['Paid Amount', 'PaidAmount', 'Paid']),
+      balanceAmount: find(['Balance Amount', 'BalanceAmount', 'Balance']),
+      totalAmount: find(['Total Amount', 'TotalAmount', 'Total']),
+      note: String(find(['Note', 'Notes', 'Remark']) || '').trim()
+    };
+  });
+}
+
+/* ============================================================
+   FETCH INCOME
+   ============================================================ */
+async function fetchIncomes(opts = {}) {
+  const { silent = false, force = false } = opts;
+  if (!force) {
+    const cached = getCachedIncomes();
+    if (cached && Date.now() - cached.ts < CONFIG.CACHE_TTL) {
+      incomes = cached.data;
+      renderTable();
+      return;
+    }
+  }
+  if (!silent) {
+    setSyncState('syncing', 'Syncing');
+    if (!incomes.length) {
+      tableContent.innerHTML = '<div class="loading-state"><div class="loader"></div><p>Loading income records…</p></div>';
+    }
+  }
+  try {
+    const url = `${CONFIG.API_URL}?spreadsheetId=${encodeURIComponent(CONFIG.SPREADSHEET_ID)}&sheetName=${encodeURIComponent(CONFIG.INCOME_SHEET)}&t=${Date.now()}`;
+    const res = await fetch(url, { cache: 'no-store' });
+    const json = await res.json();
+    if (json.status === 'success' && Array.isArray(json.data)) {
+      const normalized = normalizeIncomes(json.data).reverse();
+      const newHash = hashData(normalized);
+      const changed = newHash !== lastFetchHash;
+      incomes = normalized;
+      setCachedIncomes(incomes);
+      lastFetchHash = newHash;
+      if (changed) renderTable();
+      setSyncState('ok', 'Live');
+    } else {
+      throw new Error(json.message || 'Bad response');
+    }
+  } catch (err) {
+    if (!silent) {
+      const cached = getCachedIncomes();
+      if (cached) {
+        incomes = cached.data;
+        renderTable();
+        setSyncState('error', 'Offline');
+        showToast('Using cached data — server unreachable', 'gold');
+      } else {
+        tableContent.innerHTML = `<div class="empty-state">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <h3>Could not load income</h3>
+          <p>${escapeHtml(err.message)}</p>
+        </div>`;
+        setSyncState('error', 'Error');
+      }
+    }
+  }
+}
+
+async function silentRefreshIncomes() {
+  try {
+    const url = `${CONFIG.API_URL}?spreadsheetId=${encodeURIComponent(CONFIG.SPREADSHEET_ID)}&sheetName=${encodeURIComponent(CONFIG.INCOME_SHEET)}&t=${Date.now()}`;
+    const res = await fetch(url, { cache: 'no-store' });
+    const json = await res.json();
+    if (json.status === 'success' && Array.isArray(json.data)) {
+      const normalized = normalizeIncomes(json.data).reverse();
+      const newHash = hashData(normalized);
+      if (newHash !== lastFetchHash) {
+        incomes = normalized;
+        setCachedIncomes(incomes);
+        lastFetchHash = newHash;
+        if (viewList.classList.contains('active')) renderTable();
+        setSyncState('ok', 'Updated');
+        setTimeout(() => setSyncState('ok', 'Live'), 2000);
+      }
+    }
+  } catch (_) { /* silent */ }
+}
+
+/* ============================================================
+   RENDER LIST TABLE
+   ============================================================ */
+function renderTable(filteredList = null, label = 'All') {
+  const q = searchInput.value.trim().toLowerCase();
+  let list = (filteredList || incomes).slice();
+  if (q) {
+    list = list.filter(r =>
+      r.incomeName.toLowerCase().includes(q) ||
+      r.partyName.toLowerCase().includes(q) ||
+      r.mobile.toLowerCase().includes(q) ||
+      r.mode.toLowerCase().includes(q) ||
+      String(r.sr).toLowerCase().includes(q)
+    );
+  }
+  if (!list.length) {
+    tableContent.innerHTML = `<div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+      </svg>
+      <h3>${q ? 'No matching income' : `No income for ${escapeHtml(label)}`}</h3>
+      <p>${q ? 'Try a different search term' : 'Click "Add Income" to create your first entry'}</p>
+    </div>`;
+    return;
+  }
+
+  const rows = list.map(r => `
+    <tr data-row="${r.rowIndex}">
+      <td class="sr" data-label="Sr. No">${escapeHtml(r.sr)}</td>
+      <td class="name" data-label="Income Name">${escapeHtml(r.incomeName || '—')}</td>
+      <td class="party" data-label="Party Name">${escapeHtml(r.partyName || '—')}</td>
+      <td class="amount" data-label="Paid Amount">₹ ${escapeHtml(formatAmount(r.paidAmount))}</td>
+      <td class="action center" data-label="Action">
+        <button class="btn-view" data-row="${r.rowIndex}">
+          <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          View Details
+        </button>
+      </td>
+    </tr>
+  `).join('');
+
+  tableContent.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Sr. No</th>
+          <th>Income Name</th>
+          <th>Party Name</th>
+          <th>Paid Amount</th>
+          <th class="center">Action</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+
+  tableContent.querySelectorAll('.btn-view').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const rowIndex = Number(btn.dataset.row);
+      const item = incomes.find(x => x.rowIndex === rowIndex);
+      if (item) openDetail(item);
+    });
+  });
+}
+
+/* Sort */
+function applySortFilter() {
+  const val = sortSelect.value;
+  if (val === 'all') { renderTable(); return; }
+  if (val === 'custom') { openRangeDialog(); return; }
+  const range = resolveSortRange(val);
+  if (!range) { renderTable(); return; }
+  const filtered = incomes.filter(r => {
+    const d = parseReportDate(r.date);
+    if (!d) return false;
+    return d >= range.from && d < range.to;
+  });
+  renderTable(filtered, sortLabelFor(val));
+}
+sortSelect.addEventListener('change', () => {
+  if (sortSelect.value === 'custom') openRangeDialog();
+  else applySortFilter();
+});
+
+/* Search */
+let searchDebounce;
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.trim();
+  searchWrap.classList.toggle('has-value', q.length > 0);
+  clearTimeout(searchDebounce);
+  searchDebounce = setTimeout(() => {
+    if (sortSelect.value === 'all' || sortSelect.value === 'custom') renderTable();
+    else applySortFilter();
+  }, 250);
+});
+searchClear.addEventListener('click', () => {
+  searchInput.value = '';
+  searchWrap.classList.remove('has-value');
+  if (sortSelect.value === 'all' || sortSelect.value === 'custom') renderTable();
+  else applySortFilter();
+  searchInput.focus();
+});
+
+/* ============================================================
+   CUSTOM RANGE DIALOG
+   ============================================================ */
+function openRangeDialog() {
+  const today = new Date();
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  rangeFrom.value = iso(addDays(today, -6));
+  rangeTo.value   = iso(today);
+  rangeDialog.classList.add('show');
+  renderCustomRangeTable();
+}
+function closeRangeDialog(resetSelect = true) {
+  rangeDialog.classList.remove('show');
+  if (resetSelect && sortSelect.value === 'custom') {
+    sortSelect.value = 'all';
+    renderTable();
+  }
+}
+function renderCustomRangeTable() {
+  const fromStr = rangeFrom.value;
+  const toStr   = rangeTo.value;
+  if (!fromStr || !toStr) {
+    rangeTableBody.innerHTML = `<tr><td colspan="5" class="range-empty">Select both From and To dates.</td></tr>`;
+    rangeMeta.textContent = '';
+    return;
+  }
+  const from = new Date(fromStr + 'T00:00:00');
+  const to   = new Date(toStr + 'T23:59:59');
+  if (to < from) {
+    rangeTableBody.innerHTML = `<tr><td colspan="5" class="range-empty">"To Date" must be after "From Date".</td></tr>`;
+    rangeMeta.textContent = '';
+    return;
+  }
+  const rows = [];
+  let sr = 1;
+  incomes.forEach(r => {
+    const d = parseReportDate(r.date);
+    if (!d) return;
+    if (d >= from && d <= to) {
+      rows.push({
+        sr: sr++,
+        incomeName: r.incomeName || '—',
+        partyName: r.partyName || '—',
+        paidAmount: r.paidAmount,
+        date: r.date || ''
+      });
+    }
+  });
+  if (!rows.length) {
+    rangeTableBody.innerHTML = `<tr><td colspan="5" class="range-empty">No income found in this date range.</td></tr>`;
+    rangeMeta.textContent = '0 records';
+    return;
+  }
+  rangeTableBody.innerHTML = rows.map(r => `
+    <tr>
+      <td class="r-sr">${r.sr}</td>
+      <td class="r-name">${escapeHtml(r.incomeName)}</td>
+      <td>${escapeHtml(r.partyName)}</td>
+      <td class="r-amt">₹ ${escapeHtml(formatAmount(r.paidAmount))}</td>
+      <td>${escapeHtml(r.date)}</td>
+    </tr>
+  `).join('');
+  rangeMeta.textContent = `${rows.length} record${rows.length !== 1 ? 's' : ''} · ${fromStr} → ${toStr}`;
+}
+rangeApply.addEventListener('click', renderCustomRangeTable);
+rangeClose.addEventListener('click', () => closeRangeDialog(true));
+rangeDialog.addEventListener('click', (e) => {
+  if (e.target === rangeDialog) closeRangeDialog(true);
+});
+
+/* ============================================================
+   DETAIL VIEW
+   ============================================================ */
+function openDetail(item) {
+  currentDetailItem = item;
+  const modeRef = item.mode === 'UPI' ? item.upiRef
+                : item.mode === 'Bank Transfer' ? item.bankRef
+                : item.mode === 'Cheque' ? item.chequeNo : '';
+
+  detailGrid.innerHTML = `
+    <div class="detail-item">
+      <span class="lbl">Sr. No</span>
+      <span class="val">${escapeHtml(item.sr || '—')}</span>
+    </div>
+    <div class="detail-item">
+      <span class="lbl">Academic Year</span>
+      <span class="val">${escapeHtml(item.academicYear || '—')}</span>
+    </div>
+    <div class="detail-item">
+      <span class="lbl">Date</span>
+      <span class="val">${escapeHtml(item.date || '—')}</span>
+    </div>
+    <div class="detail-item">
+      <span class="lbl">Income Name</span>
+      <span class="val">${escapeHtml(item.incomeName || '—')}</span>
+    </div>
+    <div class="detail-item">
+      <span class="lbl">Party Name</span>
+      <span class="val">${escapeHtml(item.partyName || '—')}</span>
+    </div>
+    <div class="detail-item">
+      <span class="lbl">Mobile No</span>
+      <span class="val mono">${escapeHtml(item.mobile || '—')}</span>
+    </div>
+    <div class="detail-item">
+      <span class="lbl">Mode</span>
+      <span class="val">${escapeHtml(item.mode || '—')}</span>
+    </div>
+    ${modeRef ? `
+    <div class="detail-item">
+      <span class="lbl">${item.mode === 'UPI' ? 'UPI Transaction Ref No' : item.mode === 'Bank Transfer' ? 'Bank Transaction Ref No' : 'Cheque No'}</span>
+      <span class="val mono">${escapeHtml(modeRef)}</span>
+    </div>` : ''}
+    <div class="detail-item">
+      <span class="lbl">Paid Amount</span>
+      <span class="val mono">₹ ${escapeHtml(formatAmount(item.paidAmount))}</span>
+    </div>
+    <div class="detail-item">
+      <span class="lbl">Total Amount</span>
+      <span class="val mono">₹ ${escapeHtml(formatAmount(item.totalAmount))}</span>
+    </div>
+    <div class="detail-item">
+      <span class="lbl">Balance Amount</span>
+      <span class="val mono">₹ ${escapeHtml(formatAmount(item.balanceAmount))}</span>
+    </div>
+    ${item.note ? `
+    <div class="detail-item full">
+      <span class="lbl">Note</span>
+      <span class="val">${escapeHtml(item.note)}</span>
+    </div>` : ''}
+  `;
+  switchView('detail');
+}
+
+/* ============================================================
+   FORM MODE
+   ============================================================ */
+function resetFormMode() {
+  formMode = 'add';
+  editingItem = null;
+  editingFromDetail = false;
+  totalManuallyEdited = false;          // ✅ reset auto-fill
+  formCard.classList.remove('editing');
+  formTitle.innerHTML = 'Add <span class="gold">Income</span>';
+  formSubtitle.textContent = 'Fill income details';
+  submitBtn.querySelector('.btn-label').textContent = 'Save Income';
+}
+
+function enterEditMode(item) {
+  editingItem = item;
+  editingFromDetail = true;
+  formMode = 'edit';
+  formCard.classList.add('editing');
+  formTitle.innerHTML = 'Edit <span class="gold">Income</span>';
+  formSubtitle.textContent = `Editing Sr. No ${item.sr || '—'} · Save to update`;
+  submitBtn.querySelector('.btn-label').textContent = 'Update Income';
+
+  form.reset();
+  srNoInput.value = item.sr || '';
+  academicYearInput.value = item.academicYear || currentAcademicYear();
+  dateInput.value = toISOForInput(item.date) || todayISO();
+  incomeNameInput.value = item.incomeName || '';
+  partyInput.value = item.partyName || '';
+  mobileInput.value = item.mobile || '';
+  modeInput.value = item.mode || '';
+  handleModeChange();
+  if (item.mode === 'UPI') extraModeInput.value = item.upiRef || '';
+  else if (item.mode === 'Bank Transfer') extraModeInput.value = item.bankRef || '';
+  else if (item.mode === 'Cheque') extraModeInput.value = item.chequeNo || '';
+    paidAmountInput.value = item.paidAmount || '';
+  totalAmountInput.value = item.totalAmount || '';
+  // ✅ If the saved Total differs from Paid, treat it as manually edited
+  totalManuallyEdited =
+    String(item.totalAmount ?? '') !== String(item.paidAmount ?? '') &&
+    item.totalAmount !== '' && item.totalAmount !== null && item.totalAmount !== undefined;
+  calcBalance();
+  noteInput.value = item.note || '';
+
+  switchView('form');
+  setTimeout(() => incomeNameInput.focus(), 300);
+}
+
+/* ============================================================
+   FORM LOGIC
+   ============================================================ */
+function handleModeChange() {
+  const v = modeInput.value;
+  if (v === 'UPI') {
+    extraModeField.style.display = '';
+    extraModeLabel.textContent = 'UPI Transaction Ref No';
+    extraModeInput.placeholder = 'e.g. 4238xxxxxx';
+  } else if (v === 'Bank Transfer') {
+    extraModeField.style.display = '';
+    extraModeLabel.textContent = 'Bank Transaction Ref No';
+    extraModeInput.placeholder = 'e.g. NEFT/UTR12345';
+  } else if (v === 'Cheque') {
+    extraModeField.style.display = '';
+    extraModeLabel.textContent = 'Cheque No';
+    extraModeInput.placeholder = 'e.g. 123456';
+  } else {
+    extraModeField.style.display = 'none';
+    extraModeInput.value = '';
+  }
+}
+modeInput.addEventListener('change', handleModeChange);
+
+/* ============================================================
+   AMOUNT CALCULATION (FIXED)
+   - Total auto-fills from Paid until user manually edits Total
+   - Once user edits Total, it is no longer overwritten
+   - Balance = Total − Paid, always live
+   ============================================================ */
+let totalManuallyEdited = false;
+
+function calcBalance() {
+  const total = parseFloat(totalAmountInput.value) || 0;
+  const paid = parseFloat(paidAmountInput.value) || 0;
+  const balance = total - paid;
+  balanceAmountInput.value = isNaN(balance) ? '' : balance.toFixed(2);
+}
+
+paidAmountInput.addEventListener('input', () => {
+  // While Total hasn't been manually edited, mirror Paid → Total
+  if (!totalManuallyEdited) {
+    totalAmountInput.value = paidAmountInput.value;
+  }
+  calcBalance();
+});
+
+totalAmountInput.addEventListener('input', () => {
+  // User typed into Total → stop auto-mirroring
+  totalManuallyEdited = true;
+  calcBalance();
+});
+
+// Optional: if the user clears Total completely, resume auto-mirroring
+totalAmountInput.addEventListener('blur', () => {
+  if (totalAmountInput.value.trim() === '') {
+    totalManuallyEdited = false;
+    totalAmountInput.value = paidAmountInput.value;
+    calcBalance();
+  }
+});
+
+/* Mobile validation: 10 digits starting with 6,7,8,9 */
+mobileInput.addEventListener('input', () => {
+  let v = mobileInput.value.replace(/\D/g, '');
+  if (v.length > 10) v = v.slice(0, 10);
+  mobileInput.value = v;
+});
+mobileInput.addEventListener('blur', () => {
+  const v = mobileInput.value;
+  if (v && !/^[6-9]\d{9}$/.test(v)) {
+    showToast('Mobile must be 10 digits starting with 6/7/8/9', 'error');
+  }
+});
+
+/* ============================================================
+   PARTY COMBO (from Details → Customer Name)
+   ============================================================ */
+function normalizeParties(rows) {
+  const names = new Set();
+  rows.forEach(row => {
+    const key = Object.keys(row).find(k =>
+      k.toString().trim().toLowerCase().replace(/[\s._-]/g, '') === 'customername'
+    );
+    if (key) {
+      const v = String(row[key] || '').trim();
+      if (v) names.add(v);
+    }
+  });
+  return [...names].sort((a,b) => a.localeCompare(b));
+}
+
+async function loadParties(force = false) {
+  if (!force) {
+    const cached = getCachedDetails();
+    if (cached && Date.now() - cached.ts < CONFIG.CACHE_TTL) {
+      partiesCache = cached.data.names || [];
+      return;
+    }
+  }
+  try {
+    const url = `${CONFIG.API_URL}?spreadsheetId=${encodeURIComponent(CONFIG.SPREADSHEET_ID)}&sheetName=${encodeURIComponent(CONFIG.DETAILS_SHEET)}&t=${Date.now()}`;
+    const res = await fetch(url, { cache: 'no-store' });
+    const json = await res.json();
+    if (json.status !== 'success' || !Array.isArray(json.data)) throw new Error('Bad response');
+    const names = normalizeParties(json.data);
+    partiesCache = names;
+    setCachedDetails({ names });
+  } catch (err) {
+    console.warn('loadParties failed:', err);
+    const cached = getCachedDetails();
+    if (cached) partiesCache = cached.data.names || [];
+  }
+}
+
+function renderPartyList(filter = '') {
+  const q = filter.trim().toLowerCase();
+  const matches = partiesCache.filter(n => n.toLowerCase().includes(q));
+  const exact = partiesCache.some(n => n.toLowerCase() === q);
+  let html = matches.map(n => `
+    <div class="combo-opt" data-name="${escapeHtml(n)}"><span>${escapeHtml(n)}</span></div>
+  `).join('');
+  if (q && !exact) {
+    html += `<div class="combo-opt new" data-new="true" data-name="${escapeHtml(filter.trim())}">
+      <span>➕ Add "${escapeHtml(filter.trim())}"</span>
+    </div>`;
+  }
+  if (!html) html = '<div class="combo-empty">No parties found — type to add one</div>';
+
+  const list = $('partyList');
+  list.innerHTML = html;
+  highlightedPartyIdx = -1;
+  list.querySelectorAll('.combo-opt').forEach(el => {
+    el.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      const name = el.dataset.name;
+      if (!name) return;
+      partyInput.value = name;
+      closePartyCombo();
+    });
+  });
+}
+function openPartyCombo() { $('comboParty').classList.add('open'); renderPartyList(partyInput.value); }
+function closePartyCombo() { $('comboParty').classList.remove('open'); highlightedPartyIdx = -1; }
+
+partyInput.addEventListener('focus', openPartyCombo);
+partyInput.addEventListener('input', () => { openPartyCombo(); renderPartyList(partyInput.value); });
+partyInput.addEventListener('keydown', (e) => {
+  const items = $('partyList').querySelectorAll('.combo-opt');
+  if (!$('comboParty').classList.contains('open')) {
+    if (e.key === 'ArrowDown') { openPartyCombo(); e.preventDefault(); }
+    return;
+  }
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    highlightedPartyIdx = Math.min(highlightedPartyIdx + 1, items.length - 1);
+    items.forEach((el,i) => el.classList.toggle('highlighted', i === highlightedPartyIdx));
+    if (items[highlightedPartyIdx]) items[highlightedPartyIdx].scrollIntoView({ block:'nearest' });
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    highlightedPartyIdx = Math.max(highlightedPartyIdx - 1, 0);
+    items.forEach((el,i) => el.classList.toggle('highlighted', i === highlightedPartyIdx));
+    if (items[highlightedPartyIdx]) items[highlightedPartyIdx].scrollIntoView({ block:'nearest' });
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (highlightedPartyIdx >= 0 && items[highlightedPartyIdx]) {
+      items[highlightedPartyIdx].dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    } else closePartyCombo();
+  } else if (e.key === 'Escape') closePartyCombo();
+});
+document.addEventListener('click', (e) => {
+  if (!$('comboParty').contains(e.target)) closePartyCombo();
+});
+
+/* ============================================================
+   ADD / EDIT / DELETE
+   ============================================================ */
+$('addBtn').addEventListener('click', () => {
+  resetFormMode();
+  form.reset();
+  totalManuallyEdited = false;          // ✅ reset auto-fill
+  srNoInput.value = '';
+  academicYearInput.value = currentAcademicYear();
+  dateInput.value = todayISO();
+  paidAmountInput.value = '';
+  totalAmountInput.value = '';
+  balanceAmountInput.value = '';
+  extraModeField.style.display = 'none';
+  extraModeInput.value = '';
+  switchView('form');
+  setTimeout(() => incomeNameInput.focus(), 300);
+});
+
+$('refreshBtn').addEventListener('click', async () => {
+  const btn = $('refreshBtn');
+  setBtnLoading(btn, true);
+  try {
+    localStorage.removeItem(CONFIG.INCOME_CACHE_KEY);
+    localStorage.removeItem(CONFIG.DETAILS_CACHE_KEY);
+    await Promise.all([fetchIncomes({ force: true, silent: true }), loadParties(true)]);
+    renderTable();
+    showToast('Data refreshed', 'success');
+  } catch (err) {
+    showToast('Refresh failed: ' + err.message, 'error');
+  } finally {
+    setBtnLoading(btn, false);
+  }
+});
+
+editBtn.addEventListener('click', async () => {
+  if (!currentDetailItem) return;
+  setBtnLoading(editBtn, true);
+  try {
+    await loadParties(true);
+    enterEditMode(currentDetailItem);
+  } catch (err) {
+    showToast('Could not load details: ' + err.message, 'error');
+  } finally {
+    setBtnLoading(editBtn, false);
+  }
+});
+
+deleteBtn.addEventListener('click', () => {
+  if (!currentDetailItem) return;
+  setBtnLoading(deleteBtn, true);
+  pendingDeleteItem = currentDetailItem;
+  confirmDialog.classList.add('show');
+  setTimeout(() => setBtnLoading(deleteBtn, false), 300);
+});
+confirmCancel.addEventListener('click', () => {
+  confirmDialog.classList.remove('show');
+  pendingDeleteItem = null;
+});
+confirmDialog.addEventListener('click', (e) => {
+  if (e.target === confirmDialog) {
+    confirmDialog.classList.remove('show');
+    pendingDeleteItem = null;
+  }
+});
+confirmDelete.addEventListener('click', async () => {
+  if (!pendingDeleteItem) return;
+  const rowIndex = pendingDeleteItem.rowIndex;
+  setBtnLoading(confirmDelete, true);
+  setSyncState('syncing', 'Deleting');
+  try {
+    const fd = new FormData();
+    fd.append('action', 'delete');
+    fd.append('spreadsheetId', CONFIG.SPREADSHEET_ID);
+    fd.append('sheetName', CONFIG.INCOME_SHEET);
+    fd.append('rowIndex', rowIndex);
+    const res = await fetch(CONFIG.API_URL, { method: 'POST', body: fd });
+    const json = await res.json();
+    if (json.status !== 'success') throw new Error(json.message || 'Delete failed');
+    showToast('Income deleted · Sr. No reset', 'success');
+    confirmDialog.classList.remove('show');
+    pendingDeleteItem = null;
+    currentDetailItem = null;
+    await fetchIncomes({ force: true, silent: true });
+    setSyncState('ok', 'Updated');
+    setTimeout(() => setSyncState('ok', 'Live'), 2000);
+    switchView('list');
+  } catch (err) {
+    showToast('Delete failed: ' + err.message, 'error');
+    setSyncState('error', 'Error');
+  } finally {
+    setBtnLoading(confirmDelete, false);
+  }
+});
+
+/* ============================================================
+   FORM SUBMIT
+   ============================================================ */
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const isoDate = dateInput.value;
+  const incomeName = incomeNameInput.value.trim();
+  const partyName = partyInput.value.trim();
+  const mobile = mobileInput.value.trim();
+  const mode = modeInput.value;
+  const extraRef = extraModeInput.value.trim();
+  const paidAmount = paidAmountInput.value.trim();
+  const totalAmount = totalAmountInput.value.trim() || paidAmount;
+  const note = noteInput.value.trim();
+
+  if (!isoDate) { showToast('Date is required', 'error'); dateInput.focus(); return; }
+  if (!incomeName) { showToast('Income Name is required', 'error'); incomeNameInput.focus(); return; }
+  if (mobile && !/^[6-9]\d{9}$/.test(mobile)) {
+    showToast('Mobile must be 10 digits starting with 6/7/8/9', 'error');
+    mobileInput.focus(); return;
+  }
+  if (!paidAmount || isNaN(Number(paidAmount)) || Number(paidAmount) < 0) {
+    showToast('Valid Paid Amount is required', 'error');
+    paidAmountInput.focus(); return;
+  }
+
+  const sheetDate = formatDateDDMonYY(isoDate);
+  const balance = (parseFloat(totalAmount) || 0) - (parseFloat(paidAmount) || 0);
+  const academicYear = academicYearInput.value.trim() || currentAcademicYear();
+
+  const payload = {
+    'Academic Year': academicYear,
+    'Date': sheetDate,
+    'Income Name': incomeName,
+    'Party Name': partyName,
+    'Mobile No': mobile,
+    'Mode': mode,
+    'Paid Amount': paidAmount,
+    'Balance Amount': balance.toFixed(2),
+    'Total Amount': totalAmount,
+    'Note': note
+  };
+  if (mode === 'UPI') payload['UPI Transaction Ref No'] = extraRef;
+  else if (mode === 'Bank Transfer') payload['Bank Transaction Ref No'] = extraRef;
+  else if (mode === 'Cheque') payload['Cheque No'] = extraRef;
+
+  setBtnLoading(submitBtn, true);
+  submitBtn.classList.add('loading');
+  setSyncState('syncing', formMode === 'edit' ? 'Updating' : 'Saving');
+
+  try {
+    const fd = new FormData();
+    const isEdit = formMode === 'edit' && editingItem;
+    fd.append('action', isEdit ? 'update' : 'insert');
+    fd.append('spreadsheetId', CONFIG.SPREADSHEET_ID);
+    fd.append('sheetName', CONFIG.INCOME_SHEET);
+    if (isEdit) fd.append('rowIndex', editingItem.rowIndex);
+    Object.entries(payload).forEach(([k, v]) => fd.append(k, v));
+
+    const res = await fetch(CONFIG.API_URL, { method: 'POST', body: fd });
+    const json = await res.json();
+    if (json.status !== 'success') throw new Error(json.message || 'Save failed');
+
+    showToast(isEdit ? '✅ Income updated!' : '✅ Income added!', 'success');
+    localStorage.removeItem(CONFIG.INCOME_CACHE_KEY);
+    await fetchIncomes({ force: true, silent: true });
+    setSyncState('ok', 'Updated');
+    setTimeout(() => setSyncState('ok', 'Live'), 2000);
+
+    resetFormMode();
+    switchView('list');
+  } catch (err) {
+    showToast('Save failed: ' + err.message, 'error');
+    setSyncState('error', 'Error');
+  } finally {
+    setBtnLoading(submitBtn, false);
+    submitBtn.classList.remove('loading');
+  }
+});
+
+/* ============================================================
+   BACKGROUND AUTO REFRESH
+   ============================================================ */
+function startBackgroundRefresh() {
+  if (bgTimer) clearInterval(bgTimer);
+  bgTimer = setInterval(() => {
+    if (document.visibilityState === 'visible') {
+      silentRefreshIncomes();
+    }
+  }, CONFIG.BACKGROUND_REFRESH_MS);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') silentRefreshIncomes();
+});
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+(async function boot() {
+  setSyncState('syncing', 'Syncing');
+  await loadParties();
+  await fetchIncomes();
+  startBackgroundRefresh();
+})();
+
+/* ============================================================
+   AUTH RE-CHECK
+   ============================================================ */
+function recheckAuth() {
+  const AUTH_KEY = 'rdc_doctor_auth_v1';
+  const REMEMBER_DAYS = 10;
+  const MS_PER_DAY = 24 * 60 * 60 * 1000;
+  let valid = false;
+  try {
+    const rem = localStorage.getItem(AUTH_KEY);
+    if (rem) {
+      const r = JSON.parse(rem);
+      if (r && r.authed === true) {
+        const age = Date.now() - (Number(r.ts) || 0);
+        if (age >= 0 && age < REMEMBER_DAYS * MS_PER_DAY) valid = true;
+        else localStorage.removeItem(AUTH_KEY);
+      } else localStorage.removeItem(AUTH_KEY);
+    }
+    if (!valid) {
+      const ses = sessionStorage.getItem(AUTH_KEY);
+      if (ses) {
+        const s = JSON.parse(ses);
+        if (s && s.authed === true) valid = true;
+      }
+    }
+  } catch (_) {}
+  if (!valid) window.location.replace('index.html');
+}
+setInterval(recheckAuth, 60000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') recheckAuth();
+});
+</script>
+</body>
+</html>

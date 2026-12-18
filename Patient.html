@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Reshmi Diagnostic Center · Patient Report</title>
+<style>
+  /* ============================================================
+     THEME TOKENS (same palette as Main / Report / Income)
+     ============================================================ */
+  :root {
+    --bg: #0b0b10; --bg-2: #13131a; --bg-3: #1a1a23;
+    --surface: rgba(255,255,255,0.045);
+    --surface-2: rgba(255,255,255,0.08);
+    --surface-hover: rgba(255,255,255,0.06);
+    --border: rgba(255,255,255,0.10);
+    --border-strong: rgba(255,255,255,0.18);
+    --text: #f5f5f8; --text-2: #b9b9c6; --text-3: #7c7c8a;
+    --accent: #e50914; --accent-2: #ff1f2a;
+    --accent-glow: rgba(229,9,20,0.40);
+    --gold: #ffc107; --gold-2: #ffdb4d;
+    --gold-glow: rgba(255,193,7,0.35);
+    --gold-soft: rgba(255,193,7,0.14);
+    --green: #4ade80; --blue: #60a5fa; --red: #ff6b6b;
+    --shadow: 0 14px 44px rgba(0,0,0,0.55);
+    --shadow-sm: 0 4px 16px rgba(0,0,0,0.35);
+    --shadow-gold: 0 6px 22px rgba(255,193,7,0.28);
+    color-scheme: dark;
+  }
+  html[data-theme="light"] {
+    --bg: #f3f3f7; --bg-2: #ffffff; --bg-3: #ececf2;
+    --surface: rgba(0,0,0,0.035);
+    --surface-2: rgba(0,0,0,0.065);
+    --surface-hover: rgba(0,0,0,0.05);
+    --border: rgba(0,0,0,0.09);
+    --border-strong: rgba(0,0,0,0.16);
+    --text: #14141a; --text-2: #4c4c58; --text-3: #8a8a96;
+    --accent: #d4080f; --accent-2: #e50914;
+    --accent-glow: rgba(212,8,15,0.28);
+    --gold: #b8860b; --gold-2: #d4a017;
+    --gold-glow: rgba(184,134,11,0.28);
+    --gold-soft: rgba(184,134,11,0.14);
+    --green: #15803d; --blue: #1d4ed8; --red: #dc2626;
+    --shadow: 0 14px 44px rgba(0,0,0,0.14);
+    --shadow-sm: 0 4px 16px rgba(0,0,0,0.08);
+    --shadow-gold: 0 6px 22px rgba(184,134,11,0.22);
+    color-scheme: light;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; scrollbar-width:none; -ms-overflow-style:none; }
+  *::-webkit-scrollbar { width:0; height:0; display:none; background:transparent; }
+  html, body {
+    min-height:100%;
+    font-family:'Segoe UI', system-ui, -apple-system, sans-serif;
+    color:var(--text); background:var(--bg);
+    transition: background .35s, color .35s;
+    overflow-y:auto; overflow-x:hidden;
+  }
+  body { min-height:100vh; }
+
+  /* ============ TOPBAR ============ */
+  .topbar {
+    position:sticky; top:0; height:62px; padding:0 20px;
+    display:flex; align-items:center; gap:12px;
+    background:var(--bg-2); border-bottom:1px solid var(--border);
+    z-index:50; box-shadow:0 2px 12px rgba(0,0,0,.15);
+  }
+  .topbar-logo {
+    width:36px; height:36px; border-radius:50%;
+    border:2px solid var(--gold); background:var(--surface);
+    object-fit:contain; flex-shrink:0;
+    box-shadow:0 0 10px var(--gold-glow);
+  }
+  .topbar-title { font-size:1.05rem; font-weight:700; flex:1; letter-spacing:-.3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .topbar-title .accent {
+    background:linear-gradient(100deg, var(--gold), var(--gold-2));
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+    font-weight:800;
+  }
+  .icon-btn {
+    width:38px; height:38px; border:1px solid var(--border);
+    background:var(--surface); color:var(--text-2); border-radius:10px;
+    cursor:pointer; display:flex; align-items:center; justify-content:center;
+    transition: all .2s; flex-shrink:0;
+  }
+  .icon-btn:hover { background:var(--surface-2); color:var(--text); }
+  .icon-btn:active { transform:scale(.94); }
+  .icon-btn svg { width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+
+  /* ============ PAGE ============ */
+  .page { max-width:1080px; margin:0 auto; padding:24px 18px 80px; }
+  .view { display:none; animation:fadeIn .35s ease; }
+  .view.active { display:block; }
+  @keyframes fadeIn { from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:translateY(0)} }
+
+  /* ============ SEARCH / ID LOOKUP ============ */
+  .lookup-card {
+    max-width:480px; margin:20px auto 0;
+    background:var(--bg-2); border:1px solid var(--border);
+    border-radius:20px; padding:34px 28px 30px;
+    box-shadow:var(--shadow); text-align:center;
+    position:relative; overflow:hidden;
+    animation:fadeIn .45s ease;
+  }
+  .lookup-card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:4px;
+    background:linear-gradient(90deg, var(--gold), var(--gold-2), var(--gold));
+  }
+  .lookup-icon {
+    width:64px; height:64px; margin:0 auto 16px;
+    border-radius:50%;
+    background:var(--gold-soft); border:2px solid var(--gold);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 0 16px var(--gold-glow);
+  }
+  .lookup-icon svg { width:30px; height:30px; stroke:var(--gold); fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  .lookup-card h1 { font-size:1.45rem; font-weight:800; letter-spacing:-.4px; margin-bottom:6px; }
+  .lookup-card h1 .gold {
+    background:linear-gradient(100deg, var(--gold), var(--gold-2));
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+  }
+  .lookup-card p { font-size:.86rem; color:var(--text-3); margin-bottom:22px; line-height:1.5; }
+
+  .id-input-wrap { position:relative; margin-bottom:14px; }
+  .id-input-wrap input {
+    width:100%; padding:15px 16px; border-radius:12px;
+    border:1.5px solid var(--border); background:var(--surface);
+    color:var(--text); font-size:1.15rem; font-weight:800;
+    font-family:'Consolas','Monaco',monospace;
+    letter-spacing:3px; text-align:center; text-transform:uppercase;
+    outline:none; transition: border-color .22s, box-shadow .22s, background .22s;
+  }
+  .id-input-wrap input::placeholder { color:var(--text-3); letter-spacing:2px; font-weight:600; font-size:.95rem; }
+  .id-input-wrap input:focus {
+    border-color:var(--gold); background:var(--surface-2);
+    box-shadow:0 0 0 4px var(--gold-glow);
+  }
+
+  .lookup-error {
+    min-height:20px; font-size:.8rem; font-weight:700;
+    color:var(--accent); margin-bottom:12px;
+  }
+
+  .lookup-btn {
+    width:100%; padding:14px; border:none; border-radius:12px;
+    font-size:.92rem; font-weight:800; letter-spacing:.8px;
+    text-transform:uppercase; cursor:pointer; font-family:inherit;
+    background:linear-gradient(135deg, var(--gold), var(--gold-2));
+    color:#1a1a1f; box-shadow:var(--shadow-gold);
+    transition: all .2s; position:relative;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+  }
+  .lookup-btn:hover:not(:disabled) { box-shadow:0 10px 30px rgba(255,193,7,.55); transform:translateY(-2px); }
+  .lookup-btn:active:not(:disabled) { transform:translateY(0) scale(.98); }
+  .lookup-btn:disabled { opacity:.65; cursor:not-allowed; transform:none; }
+  .lookup-btn.loading { color:transparent !important; }
+  .lookup-btn.loading::after {
+    content:''; position:absolute; top:50%; left:50%;
+    width:18px; height:18px; margin:-9px 0 0 -9px;
+    border:2.5px solid rgba(0,0,0,.25); border-top-color:#1a1a1f;
+    border-radius:50%; animation:spin .7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ============ REPORT VIEW ============ */
+  .report-head {
+    display:flex; align-items:center; gap:12px;
+    margin-bottom:20px; flex-wrap:wrap;
+  }
+  .back-btn {
+    width:40px; height:40px; border:1.5px solid var(--border);
+    background:var(--surface); color:var(--text); border-radius:11px;
+    cursor:pointer; display:flex; align-items:center; justify-content:center;
+    transition:all .2s; flex-shrink:0;
+  }
+  .back-btn:hover { background:var(--surface-2); border-color:var(--gold); color:var(--gold); }
+  .back-btn:active { transform:scale(.94); }
+  .back-btn svg { width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+  .report-head-text { flex:1; min-width:0; }
+  .report-head-text h1 {
+    font-size:clamp(1.2rem, 4.5vw, 1.55rem);
+    font-weight:800; letter-spacing:-.4px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .report-head-text h1 .gold { color:var(--gold); }
+  .report-head-text p { font-size:.8rem; color:var(--text-3); margin-top:2px; }
+
+  .report-id-badge {
+    display:inline-flex; align-items:center; gap:8px;
+    padding:8px 14px; border-radius:10px;
+    background:var(--gold-soft); border:1.5px solid rgba(255,193,7,.4);
+    font-family:'Consolas','Monaco',monospace;
+    font-weight:800; font-size:.88rem; letter-spacing:1.2px;
+    color:var(--gold);
+    white-space:nowrap;
+  }
+  .report-id-badge svg { width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+
+  .card {
+    background:var(--bg-2); border:1px solid var(--border);
+    border-radius:16px; padding:22px 20px;
+    box-shadow:var(--shadow-sm); margin-bottom:18px;
+    position:relative; overflow:hidden;
+  }
+  .card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:3px;
+    background:linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .card-title {
+    font-size:.72rem; font-weight:800; text-transform:uppercase;
+    letter-spacing:1.1px; color:var(--gold);
+    margin-bottom:14px; display:flex; align-items:center; gap:8px;
+  }
+  .card-title::before {
+    content:''; width:3px; height:14px; background:var(--gold);
+    border-radius:2px; box-shadow:0 0 8px var(--gold-glow);
+  }
+
+  /* Patient info grid */
+  .patient-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(180px, 1fr));
+    gap:10px 12px;
+  }
+  .patient-item {
+    padding:12px 14px; background:var(--surface);
+    border:1px solid var(--border); border-left:3px solid var(--gold);
+    border-radius:10px; display:flex; flex-direction:column; gap:4px; min-width:0;
+  }
+  .patient-item .lbl {
+    font-size:.6rem; font-weight:800; text-transform:uppercase;
+    letter-spacing:1px; color:var(--text-3);
+  }
+  .patient-item .val {
+    font-size:.92rem; font-weight:600; color:var(--text);
+    word-break:break-word; overflow-wrap:anywhere;
+  }
+  .patient-item .val.mono { font-family:'Consolas','Monaco',monospace; color:var(--gold); letter-spacing:.8px; }
+
+  /* Tests table */
+  .tests-table-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:12px; }
+  .tests-table { width:100%; border-collapse:collapse; font-size:.86rem; }
+  .tests-table thead th {
+    background:var(--bg-3); text-align:left; font-size:.64rem; font-weight:800;
+    text-transform:uppercase; letter-spacing:.8px; color:var(--gold);
+    padding:10px 12px; border-bottom:1px solid var(--border-strong);
+    white-space:nowrap; position:sticky; top:0;
+  }
+  .tests-table tbody td {
+    padding:10px 12px; border-bottom:1px solid var(--border);
+    color:var(--text-2); vertical-align:middle;
+  }
+  .tests-table tbody tr:last-child td { border-bottom:none; }
+  .tests-table tbody tr:nth-child(even) td { background:var(--surface); }
+  .tests-table td.t-sr { text-align:center; font-weight:800; color:var(--gold); width:44px; }
+  .tests-table td.t-name { color:var(--text); font-weight:600; }
+  .tests-table td.t-result { color:var(--gold); font-weight:800; font-family:'Consolas','Monaco',monospace; }
+  .tests-table td.t-range { color:var(--text-2); }
+
+  .empty-note {
+    text-align:center; padding:26px 16px;
+    color:var(--text-3); font-size:.86rem;
+  }
+
+  /* Feedback button */
+  .feedback-wrap {
+    display:flex; justify-content:center;
+    margin-top:24px;
+  }
+  .feedback-btn {
+    padding:13px 26px; border-radius:12px;
+    border:1.5px solid var(--gold);
+    background:var(--gold-soft); color:var(--gold);
+    font-size:.88rem; font-weight:800; letter-spacing:.6px;
+    text-transform:uppercase; cursor:pointer; font-family:inherit;
+    display:inline-flex; align-items:center; gap:10px;
+    transition:all .2s;
+  }
+  .feedback-btn:hover {
+    background:var(--gold); color:#1a1a1f;
+    box-shadow:var(--shadow-gold); transform:translateY(-2px);
+  }
+  .feedback-btn:active { transform:translateY(0) scale(.97); }
+  .feedback-btn svg { width:17px; height:17px; stroke:currentColor; fill:none; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+
+  /* ============ FEEDBACK POPUP ============ */
+  .fb-overlay {
+    position:fixed; inset:0;
+    background:rgba(0,0,0,.72);
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    z-index:300; display:none; align-items:center; justify-content:center;
+    padding:20px; opacity:0; transition:opacity .2s;
+  }
+  .fb-overlay.show { display:flex; opacity:1; }
+  .fb-box {
+    background:var(--bg-2); border:1px solid var(--border-strong);
+    border-radius:18px; padding:24px 22px 20px;
+    max-width:440px; width:100%;
+    box-shadow:var(--shadow);
+    animation:modalIn .28s cubic-bezier(.22,1,.36,1);
+  }
+  @keyframes modalIn {
+    from{opacity:0; transform:translateY(20px) scale(.97);}
+    to{opacity:1; transform:translateY(0) scale(1);}
+  }
+  .fb-head {
+    display:flex; align-items:center; gap:10px;
+    margin-bottom:14px;
+  }
+  .fb-icon {
+    width:44px; height:44px; border-radius:50%;
+    background:var(--gold-soft); border:2px solid var(--gold);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .fb-icon svg { width:20px; height:20px; stroke:var(--gold); fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  .fb-head h3 { font-size:1.05rem; font-weight:800; color:var(--text); }
+  .fb-head p { font-size:.78rem; color:var(--text-3); margin-top:2px; }
+
+  .fb-field { margin-bottom:14px; }
+  .fb-field label {
+    display:block; font-size:.66rem; font-weight:800;
+    text-transform:uppercase; letter-spacing:.8px;
+    color:var(--gold); margin-bottom:6px;
+  }
+  .fb-field textarea {
+    width:100%; padding:12px 13px; border-radius:10px;
+    border:1.5px solid var(--border); background:var(--surface);
+    color:var(--text); font-size:.9rem; font-family:inherit;
+    outline:none; resize:vertical; min-height:100px;
+    transition: border-color .22s, box-shadow .22s;
+  }
+  .fb-field textarea:focus {
+    border-color:var(--gold); background:var(--surface-2);
+    box-shadow:0 0 0 4px var(--gold-glow);
+  }
+  .fb-field textarea::placeholder { color:var(--text-3); }
+
+  .fb-error {
+    min-height:18px; font-size:.78rem; font-weight:700;
+    color:var(--accent); margin-bottom:12px;
+  }
+
+  .fb-actions {
+    display:grid; grid-template-columns:1fr 1fr; gap:10px;
+  }
+  .fb-btn {
+    padding:12px; border-radius:10px;
+    font-size:.82rem; font-weight:800;
+    text-transform:uppercase; letter-spacing:.5px;
+    cursor:pointer; font-family:inherit; border:none;
+    transition:all .2s; position:relative;
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .fb-btn.cancel {
+    background:var(--surface); color:var(--text-2);
+    border:1.5px solid var(--border);
+  }
+  .fb-btn.cancel:hover { background:var(--surface-2); color:var(--text); }
+  .fb-btn.send {
+    background:linear-gradient(135deg, var(--gold), var(--gold-2));
+    color:#1a1a1f; box-shadow:var(--shadow-gold);
+  }
+  .fb-btn.send:hover:not(:disabled) {
+    box-shadow:0 10px 30px rgba(255,193,7,.55); transform:translateY(-1px);
+  }
+  .fb-btn.send:disabled { opacity:.65; cursor:not-allowed; transform:none; }
+  .fb-btn.send.loading { color:transparent !important; }
+  .fb-btn.send.loading::after {
+    content:''; position:absolute; top:50%; left:50%;
+    width:16px; height:16px; margin:-8px 0 0 -8px;
+    border:2.5px solid rgba(0,0,0,.25); border-top-color:#1a1a1f;
+    border-radius:50%; animation:spin .7s linear infinite;
+  }
+
+  /* ============ TOAST ============ */
+  .toast {
+    position:fixed; bottom:24px; left:50%;
+    transform:translateX(-50%) translateY(120px);
+    background:var(--bg-3); color:var(--text);
+    padding:13px 22px; border-radius:12px;
+    border:1px solid var(--border-strong);
+    box-shadow:var(--shadow); font-size:.86rem; font-weight:600;
+    z-index:9999; max-width:90vw; opacity:0;
+    transition: transform .35s cubic-bezier(.22,1,.36,1), opacity .3s;
+    pointer-events:none;
+  }
+  .toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+  .toast.success { border-color:rgba(74,222,128,.5); color:var(--green); }
+  .toast.error   { border-color:rgba(255,107,107,.5); color:var(--red); }
+
+  /* ============ MOBILE ============ */
+  @media (max-width: 600px) {
+    .topbar { padding:0 14px; height:58px; gap:10px; }
+    .topbar-title { font-size:.9rem; }
+    .page { padding:18px 12px 70px; }
+    .lookup-card { padding:26px 20px 24px; margin-top:12px; }
+    .lookup-card h1 { font-size:1.25rem; }
+    .card { padding:18px 14px; }
+    .patient-grid { grid-template-columns: 1fr 1fr; gap:8px; }
+    .patient-item { padding:10px 11px; }
+    .patient-item .val { font-size:.85rem; }
+    .tests-table { font-size:.8rem; }
+    .tests-table thead th { padding:9px 10px; font-size:.6rem; }
+    .tests-table tbody td { padding:9px 10px; }
+    .report-head-text h1 { font-size:1.15rem; }
+    .fb-actions { grid-template-columns:1fr; }
+    .fb-actions .fb-btn { width:100%; }
+  }
+  @media (max-width: 360px) {
+    .patient-grid { grid-template-columns:1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ TOPBAR ============ -->
+<div class="topbar">
+  <img class="topbar-logo" src="https://lh3.googleusercontent.com/d/147vHtwdct3pCjF433I4Lsv2zcm-RPMiS" alt="Logo">
+  <div class="topbar-title">Reshmi <span class="accent">Diagnostic</span> · Patient</div>
+  <button class="icon-btn" id="themeBtn" aria-label="Toggle theme">
+    <svg id="iconSun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    <svg id="iconMoon" viewBox="0 0 24 24" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
+</div>
+
+<div class="page">
+
+  <!-- ============ LOOKUP VIEW ============ -->
+  <div class="view active" id="viewLookup">
+    <div class="lookup-card">
+      <div class="lookup-icon">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      </div>
+      <h1>Enter your <span class="gold">Report Id</span></h1>
+      <p>Enter the Report Id (capital letters &amp; numbers) to view your report.</p>
+
+      <div class="id-input-wrap">
+        <input type="text" id="reportIdInput" placeholder="e.g. AB12CD34" maxlength="8" autocomplete="off" spellcheck="false" inputmode="text">
+      </div>
+      <div class="lookup-error" id="lookupError"></div>
+      <button type="button" class="lookup-btn" id="lookupBtn">
+        <span class="btn-label">View Report</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ============ REPORT VIEW ============ -->
+  <div class="view" id="viewReport">
+    <div class="report-head">
+      <button class="back-btn" id="reportBackBtn" aria-label="Back">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div class="report-head-text">
+        <h1>Patient <span class="gold">Report</span></h1>
+        <p>Details from your report record</p>
+      </div>
+      <div class="report-id-badge" id="reportIdBadge">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>
+        <span id="reportIdBadgeText">—</span>
+      </div>
+    </div>
+
+    <!-- Patient details -->
+    <div class="card">
+      <div class="card-title">Patient Details</div>
+      <div class="patient-grid" id="patientGrid"></div>
+    </div>
+
+    <!-- Tests -->
+    <div class="card">
+      <div class="card-title">Test Results</div>
+      <div class="tests-table-wrap" id="testsTableWrap">
+        <table class="tests-table">
+          <thead>
+            <tr>
+              <th>Sr. No</th>
+              <th>Test</th>
+              <th>Result</th>
+              <th>Normal Range</th>
+            </tr>
+          </thead>
+          <tbody id="testsTableBody"></tbody>
+        </table>
+      </div>
+      <div class="empty-note" id="testsEmptyNote" style="display:none;">No test results recorded for this report.</div>
+    </div>
+
+    <!-- Feedback -->
+    <div class="feedback-wrap">
+      <button class="feedback-btn" id="feedbackBtn">
+        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Give Feedback
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ FEEDBACK POPUP ============ -->
+<div class="fb-overlay" id="feedbackDialog">
+  <div class="fb-box">
+    <div class="fb-head">
+      <div class="fb-icon">
+        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </div>
+      <div>
+        <h3>Share your feedback</h3>
+        <p>Help us improve our service</p>
+      </div>
+    </div>
+
+    <div class="fb-field">
+      <label for="feedbackText">Your Feedback</label>
+      <textarea id="feedbackText" placeholder="Write your feedback here…" maxlength="1000"></textarea>
+    </div>
+
+    <div class="fb-error" id="feedbackError"></div>
+
+    <div class="fb-actions">
+      <button type="button" class="fb-btn cancel" id="feedbackCancel">Cancel</button>
+      <button type="button" class="fb-btn send" id="feedbackSend">
+        <span class="btn-label">Send Feedback</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TOAST ============ -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   CONFIG
+   ============================================================ */
+const CONFIG = {
+  API_URL: 'https://script.google.com/macros/s/AKfycbzpL75gSWIv6RmOjK1ZVEtersbpemKpGpfzPFM9NG_deqXCmYBOunsAVJZoRiEHSnlM/exec',
+  SPREADSHEET_ID: '1u2YkqTdHG495UlRYmOn4RbpOUuS-oIJp5EUT2l_nX8Y',
+  REPORT_SHEET: 'Report',
+  FEEDBACK_SHEET: 'Feedback',
+  THEME_KEY: 'rdc_theme',
+  CACHE_TTL: 3 * 60 * 1000,
+  MAX_TESTS: 20
+};
+
+/* ============================================================
+   DOM
+   ============================================================ */
+const $ = (id) => document.getElementById(id);
+const viewLookup = $('viewLookup');
+const viewReport = $('viewReport');
+const reportIdInput = $('reportIdInput');
+const lookupError = $('lookupError');
+const lookupBtn = $('lookupBtn');
+const reportBackBtn = $('reportBackBtn');
+const reportIdBadgeText = $('reportIdBadgeText');
+const patientGrid = $('patientGrid');
+const testsTableBody = $('testsTableBody');
+const testsEmptyNote = $('testsEmptyNote');
+const feedbackBtn = $('feedbackBtn');
+const feedbackDialog = $('feedbackDialog');
+const feedbackText = $('feedbackText');
+const feedbackError = $('feedbackError');
+const feedbackCancel = $('feedbackCancel');
+const feedbackSend = $('feedbackSend');
+const toastEl = $('toast');
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let currentPatient = null;
+
+/* ============================================================
+   THEME — synced with Main.html (rdc_theme)
+   ============================================================ */
+function getSystemTheme() {
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  const isDark = theme === 'dark';
+  $('iconSun').style.display  = isDark ? 'none' : 'block';
+  $('iconMoon').style.display = isDark ? 'block' : 'none';
+  try { localStorage.setItem(CONFIG.THEME_KEY, theme); } catch (_) {}
+}
+function initTheme() {
+  let saved = null;
+  try { saved = localStorage.getItem(CONFIG.THEME_KEY); } catch (_) {}
+  applyTheme(saved === 'dark' || saved === 'light' ? saved : getSystemTheme());
+}
+initTheme();
+
+$('themeBtn').addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+  applyTheme(cur === 'dark' ? 'light' : 'dark');
+});
+
+window.addEventListener('storage', (e) => {
+  if (e.key === CONFIG.THEME_KEY) {
+    const v = e.newValue;
+    if (v === 'dark' || v === 'light') {
+      document.documentElement.setAttribute('data-theme', v);
+      const isDark = v === 'dark';
+      $('iconSun').style.display  = isDark ? 'none' : 'block';
+      $('iconMoon').style.display = isDark ? 'block' : 'none';
+    }
+  }
+});
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+let toastTimer;
+function showToast(msg, type = 'success') {
+  clearTimeout(toastTimer);
+  toastEl.textContent = msg;
+  toastEl.className = 'toast show ' + type;
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3000);
+}
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function formatDateDDMonYY(dateStr) {
+  if (!dateStr) return '';
+  const s = String(dateStr).trim();
+  const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (iso) {
+    const [, y, mo, d] = iso;
+    if (y === '1899') return '';
+    return `${d}-${MONTHS[parseInt(mo,10)-1]}-${y.slice(-2)}`;
+  }
+  if (/^\d{2}-[A-Za-z]{3}-\d{2}$/.test(s)) return s;
+  const dm = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+  if (dm) return `${String(dm[1]).padStart(2,'0')}-${MONTHS[parseInt(dm[2],10)-1]}-${dm[3].slice(-2)}`;
+  const d = new Date(s);
+  if (!isNaN(d)) {
+    if (d.getFullYear() === 1899) return '';
+    return `${String(d.getDate()).padStart(2,'0')}-${MONTHS[d.getMonth()]}-${String(d.getFullYear()).slice(-2)}`;
+  }
+  return '';
+}
+
+/* Time: handles "4:30 PM", "16:30", ISO 1899-12-30T16:30:00.000Z, serial float */
+function convertToDisplayTime(timeVal) {
+  if (!timeVal) return '';
+  let str = String(timeVal).trim();
+
+  if (str.includes('T')) {
+    const timePart = str.split('T')[1];
+    if (timePart) {
+      const parts = timePart.split(':');
+      let h = parseInt(parts[0], 10);
+      let m = parseInt(parts[1], 10);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      let dh = h % 12; if (dh === 0) dh = 12;
+      return `${String(dh).padStart(2,'0')}.${String(m).padStart(2,'0')} ${ampm}`;
+    }
+  }
+  if (str.includes('1899')) {
+    const match = str.match(/(\d{2}):(\d{2})/);
+    if (match) {
+      let h = parseInt(match[1], 10);
+      let m = parseInt(match[2], 10);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      let dh = h % 12; if (dh === 0) dh = 12;
+      return `${String(dh).padStart(2,'0')}.${String(m).padStart(2,'0')} ${ampm}`;
+    }
+  }
+  if (/^\d+(\.\d+)?$/.test(str)) {
+    const f = parseFloat(str);
+    if (f >= 0 && f < 1) {
+      const totalMin = Math.round(f * 24 * 60);
+      let h = Math.floor(totalMin / 60);
+      let m = totalMin % 60;
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      let dh = h % 12; if (dh === 0) dh = 12;
+      return `${String(dh).padStart(2,'0')}.${String(m).padStart(2,'0')} ${ampm}`;
+    }
+  }
+  let m24 = str.match(/^(\d{1,2})[.:](\d{2})$/);
+  if (m24) {
+    let h = parseInt(m24[1], 10);
+    let m = parseInt(m24[2], 10);
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    let dh = h % 12; if (dh === 0) dh = 12;
+    return `${String(dh).padStart(2,'0')}.${String(m).padStart(2,'0')} ${ampm}`;
+  }
+  let m12 = str.match(/^(\d{1,2})[.:](\d{2})\s*(AM|PM)$/i);
+  if (m12) {
+    return `${String(m12[1]).padStart(2,'0')}.${String(m12[2]).padStart(2,'0')} ${m12[3].toUpperCase()}`;
+  }
+  return str;
+}
+
+/* Find a column value flexibly */
+function findCol(row, names) {
+  const key = Object.keys(row).find(k =>
+    names.some(n => k.toString().trim().toLowerCase().replace(/[\s._-]/g, '') === n.toLowerCase().replace(/[\s._-]/g, ''))
+  );
+  return key ? row[key] : '';
+}
+
+/* ============================================================
+   FETCH REPORT FROM SHEET (all rows, then filter by Unique Id)
+   ============================================================ */
+async function fetchReportByUniqueId(code) {
+  const url = `${CONFIG.API_URL}?spreadsheetId=${encodeURIComponent(CONFIG.SPREADSHEET_ID)}&sheetName=${encodeURIComponent(CONFIG.REPORT_SHEET)}&t=${Date.now()}`;
+  const res = await fetch(url, { cache: 'no-store' });
+  const json = await res.json();
+  if (json.status !== 'success' || !Array.isArray(json.data)) {
+    throw new Error(json.message || 'Bad response');
+  }
+
+  const target = code.toUpperCase();
+  const rows = json.data;
+
+  // Find the row whose Unique Id matches (case-insensitive, trimmed)
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    const uid = String(findCol(row, ['Unique Id', 'UniqueId', 'Unique ID', 'UID']) || '').trim().toUpperCase();
+    if (uid && uid === target) {
+      return { row, rowIndex: i + 2 };
+    }
+  }
+  return null;
+}
+
+/* Extract patient details + tests from a matched row */
+function parsePatient(row, rowIndex) {
+  const patient = {
+    rowIndex,
+    uniqueId: String(findCol(row, ['Unique Id', 'UniqueId', 'Unique ID', 'UID']) || '').trim().toUpperCase(),
+    name: String(findCol(row, ['Name', 'Customer Name', 'Patient Name']) || '').trim(),
+    age: String(findCol(row, ['Age']) || '').trim(),
+    sex: String(findCol(row, ['Sex', 'Gender']) || '').trim(),
+    specimen: String(findCol(row, ['Specimen', 'Sample']) || '').trim(),
+    date: formatDateDDMonYY(findCol(row, ['Date', 'Entry Date'])),
+    time: convertToDisplayTime(findCol(row, ['Time'])),
+    doctor: String(findCol(row, ['Referred by Doctor', 'Doctor', 'Referred By']) || '').trim(),
+    tests: []
+  };
+
+  // Collect tests — skip rows where all three fields are empty
+  for (let n = 1; n <= CONFIG.MAX_TESTS; n++) {
+    const t  = String(findCol(row, [`Test ${n}`, `Test${n}`]) || '').trim();
+    const r  = String(findCol(row, [`Result ${n}`, `Result${n}`]) || '').trim();
+    const nr = String(findCol(row, [`Normal Range ${n}`, `NormalRange${n}`, `Range ${n}`]) || '').trim();
+    if (t || r || nr) {
+      patient.tests.push({ index: n, test: t, result: r, range: nr });
+    }
+  }
+  return patient;
+}
+
+/* ============================================================
+   LOOKUP FLOW
+   ============================================================ */
+lookupBtn.addEventListener('click', handleLookup);
+reportIdInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); handleLookup(); }
+});
+
+// Auto-uppercase & strip invalid chars on input
+reportIdInput.addEventListener('input', () => {
+  reportIdInput.value = reportIdInput.value
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+    .slice(0, 8);
+});
+
+async function handleLookup() {
+  lookupError.textContent = '';
+  const code = reportIdInput.value.trim().toUpperCase();
+
+  if (!code) {
+    lookupError.textContent = 'Please enter your Report Id.';
+    reportIdInput.focus();
+    return;
+  }
+  if (!/^[A-Z0-9]{1,8}$/.test(code)) {
+    lookupError.textContent = 'Report Id must be up to 8 capital letters & numbers only.';
+    reportIdInput.focus();
+    return;
+  }
+
+  lookupBtn.disabled = true;
+  lookupBtn.classList.add('loading');
+
+  try {
+    const found = await fetchReportByUniqueId(code);
+    if (!found) {
+      lookupError.textContent = 'No report found for this Report Id. Please check and try again.';
+      lookupBtn.disabled = false;
+      lookupBtn.classList.remove('loading');
+      return;
+    }
+    const patient = parsePatient(found.row, found.rowIndex);
+    currentPatient = patient;
+    renderReport(patient);
+    switchView('report');
+  } catch (err) {
+    lookupError.textContent = 'Could not fetch report: ' + (err.message || 'error');
+    console.error(err);
+  } finally {
+    lookupBtn.disabled = false;
+    lookupBtn.classList.remove('loading');
+  }
+}
+
+/* ============================================================
+   VIEW SWITCH
+   ============================================================ */
+function switchView(name) {
+  viewLookup.classList.toggle('active', name === 'lookup');
+  viewReport.classList.toggle('active', name === 'report');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+reportBackBtn.addEventListener('click', () => {
+  switchView('lookup');
+  reportIdInput.value = '';
+  lookupError.textContent = '';
+  currentPatient = null;
+  setTimeout(() => reportIdInput.focus(), 200);
+});
+
+/* ============================================================
+   RENDER REPORT
+   ============================================================ */
+function renderReport(patient) {
+  reportIdBadgeText.textContent = patient.uniqueId || '—';
+
+  // Patient details — show only fields that have a value
+  const fields = [
+    { lbl: 'Name', val: patient.name, mono: false },
+    { lbl: 'Age', val: patient.age, mono: false },
+    { lbl: 'Sex', val: patient.sex, mono: false },
+    { lbl: 'Specimen', val: patient.specimen, mono: false },
+    { lbl: 'Date', val: patient.date, mono: false },
+    { lbl: 'Time', val: patient.time, mono: true },
+    { lbl: 'Referred by Doctor', val: patient.doctor, mono: false }
+  ];
+
+  const visibleFields = fields.filter(f => f.val && String(f.val).trim() !== '');
+  if (!visibleFields.length) {
+    patientGrid.innerHTML = `<div class="empty-note" style="grid-column:1/-1;">No patient details available.</div>`;
+  } else {
+    patientGrid.innerHTML = visibleFields.map(f => `
+      <div class="patient-item">
+        <span class="lbl">${escapeHtml(f.lbl)}</span>
+        <span class="val ${f.mono ? 'mono' : ''}">${escapeHtml(f.val)}</span>
+      </div>
+    `).join('');
+  }
+
+  // Tests table — only rows with data
+  const tests = patient.tests || [];
+  if (!tests.length) {
+    testsTableBody.innerHTML = '';
+    testsEmptyNote.style.display = 'block';
+  } else {
+    testsEmptyNote.style.display = 'none';
+    testsTableBody.innerHTML = tests.map((t, idx) => `
+      <tr>
+        <td class="t-sr">${idx + 1}</td>
+        <td class="t-name">${escapeHtml(t.test || '—')}</td>
+        <td class="t-result">${escapeHtml(t.result || '—')}</td>
+        <td class="t-range">${escapeHtml(t.range || '—')}</td>
+      </tr>
+    `).join('');
+  }
+}
+
+/* ============================================================
+   FEEDBACK POPUP
+   ============================================================ */
+feedbackBtn.addEventListener('click', () => {
+  if (!currentPatient) { showToast('Report not loaded', 'error'); return; }
+  feedbackText.value = '';
+  feedbackError.textContent = '';
+  feedbackSend.disabled = false;
+  feedbackSend.classList.remove('loading');
+  feedbackDialog.classList.add('show');
+  setTimeout(() => feedbackText.focus(), 200);
+});
+
+function closeFeedbackPopup() {
+  feedbackDialog.classList.remove('show');
+  feedbackSend.disabled = false;
+  feedbackSend.classList.remove('loading');
+}
+
+feedbackCancel.addEventListener('click', closeFeedbackPopup);
+feedbackDialog.addEventListener('click', (e) => {
+  if (e.target === feedbackDialog) closeFeedbackPopup();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && feedbackDialog.classList.contains('show')) closeFeedbackPopup();
+});
+
+feedbackSend.addEventListener('click', async () => {
+  feedbackError.textContent = '';
+  const text = feedbackText.value.trim();
+  if (!text) {
+    feedbackError.textContent = 'Please write your feedback before sending.';
+    feedbackText.focus();
+    return;
+  }
+  if (!currentPatient || !currentPatient.uniqueId) {
+    feedbackError.textContent = 'Report data missing. Please reload the report first.';
+    return;
+  }
+
+  feedbackSend.disabled = true;
+  feedbackSend.classList.add('loading');
+
+  try {
+    const fd = new FormData();
+    fd.append('action', 'insert');
+    fd.append('spreadsheetId', CONFIG.SPREADSHEET_ID);
+    fd.append('sheetName', CONFIG.FEEDBACK_SHEET);
+    fd.append('Name', currentPatient.name || '');
+    fd.append('Unique Id', currentPatient.uniqueId || '');
+    fd.append('FeedBack', text);
+
+    const res = await fetch(CONFIG.API_URL, { method: 'POST', body: fd });
+    const json = await res.json();
+    if (json.status !== 'success') {
+      throw new Error(json.message || 'Failed to send feedback');
+    }
+
+    closeFeedbackPopup();
+    showToast('✅ Thank you for your feedback!', 'success');
+  } catch (err) {
+    feedbackError.textContent = '❌ ' + (err.message || 'Failed to send feedback');
+    console.error(err);
+  } finally {
+    feedbackSend.disabled = false;
+    feedbackSend.classList.remove('loading');
+  }
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+setTimeout(() => reportIdInput.focus(), 300);
+</script>
+</body>
+</html>

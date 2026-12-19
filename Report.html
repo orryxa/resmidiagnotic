@@ -227,7 +227,7 @@
   .form-card {
     background:var(--bg-2); border:1px solid var(--border);
     border-radius:16px; padding:26px 24px; box-shadow:var(--shadow-sm);
-    position:relative; overflow:visible; animation:fadeIn .5s ease .05s both;
+    position:relative; overflow:visible;
   }
   .form-card::before {
     content:''; position:absolute; top:0; left:0; right:0; height:3px;
@@ -298,7 +298,7 @@
     position:absolute; top:calc(100% + 6px); left:0; right:0;
     background:var(--bg-3); border:1px solid var(--border-strong);
     border-radius:11px; box-shadow:var(--shadow);
-    max-height:240px; overflow-y:auto; z-index:60; display:none; padding:6px;
+    max-height:240px; overflow-y:auto; z-index:1000; display:none; padding:6px;
   }
   .combo.open .combo-list { display:block; animation:dropIn .18s ease; }
   @keyframes dropIn { from{opacity:0; transform:translateY(-6px)} to{opacity:1; transform:translateY(0)} }
@@ -311,11 +311,43 @@
   .combo-opt.new { color:var(--gold); font-weight:700; }
   .combo-empty { padding:12px; font-size:.82rem; color:var(--text-3); text-align:center; }
 
+  /* ============================================================
+     FIX: Lift open combo above Save/Cancel buttons
+     - .combo.open creates stacking context at 999
+     - .combo-list sits at 1000 inside it
+     - .form-actions is pinned to z-index 1
+     - .tests-card/.form-card must NOT create a trapping
+       transform stacking context (animations removed or
+       confined to non-combo elements)
+     ============================================================ */
+  .combo.open {
+    position: relative;
+    z-index: 999;
+  }
+  .combo.open .combo-list {
+    z-index: 1000;
+  }
+  .form-actions {
+    position: relative;
+    z-index: 1;
+  }
+  .form-actions .btn-submit,
+  .form-actions .btn-cancel {
+    position: relative;
+    z-index: 1;
+  }
+  .form-card,
+  .tests-card,
+  .field,
+  .test-card {
+    overflow: visible;
+  }
+
   /* TESTS SECTION */
   .tests-card {
     margin-top:20px; background:var(--bg-2); border:1px solid var(--border);
     border-radius:16px; padding:20px 18px; box-shadow:var(--shadow-sm);
-    animation:fadeIn .5s ease .1s both;
+    position:relative;
   }
   .tests-card h2 {
     font-size:.95rem; font-weight:800; margin-bottom:14px; color:var(--text);
@@ -413,9 +445,7 @@
   }
   .btn-submit.loading .spinner { display:block; }
 
-  /* ============================================================
-     DETAIL CARD  — 4-column grid on desktop
-     ============================================================ */
+  /* DETAIL CARD — 4-column grid on desktop */
   .detail-card {
     background:var(--bg-2); border:1px solid var(--border); border-radius:16px;
     padding:24px 22px; box-shadow:var(--shadow-sm); animation:fadeIn .5s ease;
@@ -468,7 +498,7 @@
   .detail-tests-table td.test-result { color:var(--gold); font-weight:700; font-family:'Consolas','Monaco',monospace; }
   .detail-tests-table td.test-range { color:var(--text-2); font-size:.82rem; }
 
-    .detail-actions {
+  .detail-actions {
     display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;
     margin-top:22px; padding-top:20px; border-top:1px solid var(--border);
   }
@@ -486,7 +516,7 @@
   .btn-print:active { transform:translateY(0) scale(.97); }
   .btn-print svg { width:15px; height:15px; stroke:currentColor; fill:none;
     stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
-	
+
   .btn-edit {
     background:linear-gradient(135deg, var(--gold), var(--gold-2));
     color:#1a1a1f; box-shadow: var(--shadow-gold);
@@ -623,7 +653,7 @@
     .detail-card { padding:18px 14px; }
     .detail-item { padding:11px 12px; }
     .detail-item .val { font-size:.86rem; }
-        .detail-actions { gap:8px; }
+    .detail-actions { gap:8px; }
     .btn-edit, .btn-print, .btn-delete { padding:12px; font-size:.8rem; }
 
     /* Mobile card view for tests */
@@ -691,8 +721,8 @@
     }
     .test-card .combo input { padding-right:34px; }
   }
-  
-    /* ============================================================
+
+  /* ============================================================
      SORT DROPDOWN (top-right action bar)
      ============================================================ */
   .sort-wrap {
@@ -895,16 +925,14 @@
     color: var(--text-3);
     text-align: right;
   }
-  
-    /* ============================================================
+
+  /* ============================================================
      HIDE SCROLLBARS GLOBALLY (scrolling still works)
      ============================================================ */
-  /* Firefox */
   * {
     scrollbar-width: none;
     -ms-overflow-style: none;
   }
-  /* Chrome, Edge, Safari */
   *::-webkit-scrollbar {
     width: 0;
     height: 0;
@@ -915,7 +943,6 @@
   *::-webkit-scrollbar-thumb { background: transparent; border: none; }
   *::-webkit-scrollbar-thumb:hover { background: transparent; }
 
-  /* Ensure html/body themselves don't show a bar */
   html, body {
     overflow-y: auto;
     overflow-x: hidden;
@@ -928,8 +955,8 @@
     height: 0;
     display: none;
   }
-  
-    /* ============================================================
+
+  /* ============================================================
      BUTTON SPINNER STATES (Edit / Print / Delete)
      ============================================================ */
   .btn-edit, .btn-print, .btn-delete {
@@ -961,7 +988,6 @@
     border-radius: 50%;
     animation: btnSpin .7s linear infinite;
   }
-  /* Edit button has gold background → dark spinner for contrast */
   .btn-edit.loading::after {
     border-color: rgba(0,0,0,.25);
     border-top-color: #1a1a1f;
@@ -1377,13 +1403,14 @@ const toast     = $('toast');
    STATE
    ============================================================ */
 let reports = [];
-let detailsCache = { names: [], ranges: [] };
+let detailsCache = { names: [], ranges: [], tests: [] };
 let visibleTests = 1;
 let currentView = 'list';
 let currentDetailItem = null;
 let pendingDeleteItem = null;
 let highlightedNameIdx = -1;
 let highlightedRangeIdx = {};
+let highlightedTestIdx = {};
 let bgTimer = null;
 let lastFetchHash = '';
 
@@ -2416,17 +2443,21 @@ confirmDelete.addEventListener('click', async () => {
 });
 
 /* ============================================================
-   DETAILS (Customer Name + Normal Range)
+   DETAILS (Customer Name + Normal Range + Test)
    ============================================================ */
 function normalizeDetails(rows) {
   const names = new Set();
   const ranges = new Set();
+  const tests = new Set();
   rows.forEach(row => {
     const nameKey = Object.keys(row).find(k =>
       k.toString().trim().toLowerCase().replace(/[\s._-]/g, '') === 'customername'
     );
     const rangeKey = Object.keys(row).find(k =>
       k.toString().trim().toLowerCase().replace(/[\s._-]/g, '') === 'normalrange'
+    );
+    const testKey = Object.keys(row).find(k =>
+      k.toString().trim().toLowerCase().replace(/[\s._-]/g, '') === 'test'
     );
     if (nameKey) {
       const v = String(row[nameKey] || '').trim();
@@ -2436,10 +2467,15 @@ function normalizeDetails(rows) {
       const v = String(row[rangeKey] || '').trim();
       if (v) ranges.add(v);
     }
+    if (testKey) {
+      const v = String(row[testKey] || '').trim();
+      if (v) tests.add(v);
+    }
   });
   return {
     names: [...names].sort((a,b) => a.localeCompare(b)),
-    ranges: [...ranges].sort((a,b) => a.localeCompare(b))
+    ranges: [...ranges].sort((a,b) => a.localeCompare(b)),
+    tests: [...tests].sort((a,b) => a.localeCompare(b))
   };
 }
 
@@ -2448,6 +2484,10 @@ async function loadDetails(force = false) {
     const cached = getCachedDetails();
     if (cached && Date.now() - cached.ts < CONFIG.CACHE_TTL) {
       detailsCache = cached.data;
+      // Backfill missing arrays for older cached data
+      if (!detailsCache.names)  detailsCache.names  = [];
+      if (!detailsCache.ranges) detailsCache.ranges = [];
+      if (!detailsCache.tests)  detailsCache.tests  = [];
       return;
     }
   }
@@ -2461,7 +2501,12 @@ async function loadDetails(force = false) {
   } catch (err) {
     console.warn('loadDetails failed:', err);
     const cached = getCachedDetails();
-    if (cached) detailsCache = cached.data;
+    if (cached) {
+      detailsCache = cached.data;
+      if (!detailsCache.names)  detailsCache.names  = [];
+      if (!detailsCache.ranges) detailsCache.ranges = [];
+      if (!detailsCache.tests)  detailsCache.tests  = [];
+    }
   }
 }
 
@@ -2482,7 +2527,8 @@ async function fetchDetailsWithRowIndex() {
       rowIndex: i + 2,
       sr: String(find('srno') || find('serialno') || find('sno') || (i + 1)).trim(),
       name: String(find('customername') || '').trim(),
-      range: String(find('normalrange') || '').trim()
+      range: String(find('normalrange') || '').trim(),
+      test: String(find('test') || '').trim()
     };
   });
 }
@@ -2524,8 +2570,14 @@ async function persistDetail(columnName, value) {
   const v = String(value || '').trim();
   if (!v) return false;
 
-  const isName = columnName === 'Customer Name';
-  const pool = isName ? detailsCache.names : detailsCache.ranges;
+  // Map columnName → cache pool + row field name
+  let pool, field;
+  if (columnName === 'Customer Name')      { pool = detailsCache.names;  field = 'name';  }
+  else if (columnName === 'Normal Range')  { pool = detailsCache.ranges; field = 'range'; }
+  else if (columnName === 'Test')          { pool = detailsCache.tests;  field = 'test';  }
+  else { console.warn('persistDetail: unknown column', columnName); return false; }
+
+  if (!pool) { pool = []; if (columnName === 'Test') detailsCache.tests = pool; }
 
   if (pool.some(x => x.toLowerCase() === v.toLowerCase())) return true;
 
@@ -2538,7 +2590,7 @@ async function persistDetail(columnName, value) {
   }
 
   const dup = fresh.some(r => {
-    const cell = isName ? r.name : r.range;
+    const cell = r[field] || '';
     return cell.toLowerCase() === v.toLowerCase();
   });
   if (dup) {
@@ -2548,10 +2600,7 @@ async function persistDetail(columnName, value) {
     return true;
   }
 
-  const emptyRow = fresh.find(r => {
-    const cell = isName ? r.name : r.range;
-    return !cell;
-  });
+  const emptyRow = fresh.find(r => !(r[field] || ''));
 
   if (emptyRow) {
     const ok = await updateDetailRow(emptyRow.rowIndex, columnName, v);
@@ -2658,7 +2707,13 @@ function buildTestRows() {
     tr.classList.toggle('hidden', isHidden);
     tr.innerHTML = `
       <td class="row-num">${i}</td>
-      <td><input type="text" id="test${i}" name="Test ${i}" placeholder="Test name…" autocomplete="off"></td>
+      <td>
+        <div class="combo" id="comboTest${i}">
+          <input type="text" id="test${i}" name="Test ${i}" placeholder="Test name…" autocomplete="off" spellcheck="false">
+          <svg class="combo-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          <div class="combo-list" id="testList${i}"></div>
+        </div>
+      </td>
       <td><input type="text" id="result${i}" name="Result ${i}" placeholder="Result…" autocomplete="off"></td>
       <td>
         <div class="combo" id="comboRange${i}">
@@ -2688,8 +2743,10 @@ function buildTestRows() {
       <div class="field-stack">
         <div class="stack-field">
           <label>Test</label>
-          <div class="input-wrap">
-            <input type="text" id="mTest${i}" placeholder="Test name…" autocomplete="off">
+          <div class="combo" id="mComboTest${i}">
+            <input type="text" id="mTest${i}" placeholder="Test name…" autocomplete="off" spellcheck="false">
+            <svg class="combo-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            <div class="combo-list" id="mTestList${i}"></div>
           </div>
         </div>
         <div class="stack-field">
@@ -2709,6 +2766,10 @@ function buildTestRows() {
       </div>
     `;
     cards.appendChild(card);
+
+    // 🔽 NEW: wire Test combo (desktop + mobile)
+    wireTestCombo(i, $('test' + i),  $('testList' + i),  $('comboTest' + i));
+    wireTestCombo(i, $('mTest' + i), $('mTestList' + i), $('mComboTest' + i));
 
     wireRangeCombo(i, $('range' + i), $('rangeList' + i), $('comboRange' + i));
     wireRangeCombo(i, $('mRange' + i), $('mRangeList' + i), $('mComboRange' + i));
@@ -2732,6 +2793,75 @@ function syncInputPair(a, b) {
   });
   b.addEventListener('input', () => {
     if (lock) return; lock = true; a.value = b.value; lock = false;
+  });
+}
+
+/* 🔽 NEW: Test combo wiring (mirrors wireRangeCombo) */
+function wireTestCombo(i, input, list, comboWrap) {
+  if (!input || !list || !comboWrap) return;
+
+  function render(filter = '') {
+    const pool = detailsCache.tests || [];
+    const q = filter.trim().toLowerCase();
+    const matches = pool.filter(t => t.toLowerCase().includes(q));
+    const exact = pool.some(t => t.toLowerCase() === q);
+
+    let html = matches.map(t => `
+      <div class="combo-opt" data-name="${escapeHtml(t)}"><span>${escapeHtml(t)}</span></div>
+    `).join('');
+    if (q && !exact) {
+      html += `<div class="combo-opt new" data-new="true" data-name="${escapeHtml(filter.trim())}">
+        <span>➕ Add "${escapeHtml(filter.trim())}"</span>
+      </div>`;
+    }
+    if (!html) html = '<div class="combo-empty">No tests found — type to add one</div>';
+
+    list.innerHTML = html;
+    highlightedTestIdx[i] = -1;
+    list.querySelectorAll('.combo-opt').forEach(el => {
+      el.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        const v = el.dataset.name;
+        if (!v) return;
+        input.value = v;
+        const other = input.id.startsWith('m') ? $('test' + i) : $('mTest' + i);
+        if (other) other.value = v;
+        comboWrap.classList.remove('open');
+        if (el.dataset.new === 'true') persistDetail('Test', v);
+      });
+    });
+  }
+  function openC() { comboWrap.classList.add('open'); render(input.value); }
+  function closeC() { comboWrap.classList.remove('open'); }
+
+  input.addEventListener('focus', openC);
+  input.addEventListener('input', () => { openC(); render(input.value); });
+  input.addEventListener('keydown', (e) => {
+    const items = list.querySelectorAll('.combo-opt');
+    if (!comboWrap.classList.contains('open')) {
+      if (e.key === 'ArrowDown') { openC(); e.preventDefault(); }
+      return;
+    }
+    const idx = highlightedTestIdx[i] ?? -1;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      highlightedTestIdx[i] = Math.min(idx + 1, items.length - 1);
+      items.forEach((el, j) => el.classList.toggle('highlighted', j === highlightedTestIdx[i]));
+      if (items[highlightedTestIdx[i]]) items[highlightedTestIdx[i]].scrollIntoView({ block:'nearest' });
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      highlightedTestIdx[i] = Math.max(idx - 1, 0);
+      items.forEach((el, j) => el.classList.toggle('highlighted', j === highlightedTestIdx[i]));
+      if (items[highlightedTestIdx[i]]) items[highlightedTestIdx[i]].scrollIntoView({ block:'nearest' });
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (highlightedTestIdx[i] >= 0 && items[highlightedTestIdx[i]]) {
+        items[highlightedTestIdx[i]].dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+      } else closeC();
+    } else if (e.key === 'Escape') closeC();
+  });
+  document.addEventListener('click', (e) => {
+    if (!comboWrap.contains(e.target)) closeC();
   });
 }
 
@@ -3099,6 +3229,13 @@ form.addEventListener('submit', async (e) => {
           persistJobs.push(persistDetail('Normal Range', v));
         }
       }
+      // 🔽 NEW: persist any new Test name to Details!Test
+      if (k.startsWith('Test ')) {
+        const v = testPayload[k];
+        if (v && !detailsCache.tests.some(t => t.toLowerCase() === v.toLowerCase())) {
+          persistJobs.push(persistDetail('Test', v));
+        }
+      }
     });
     if (persistJobs.length) await Promise.all(persistJobs);
 
@@ -3239,6 +3376,9 @@ window.addEventListener('focus', () => {
 
 /* ============================================================
    PRINT REPORT — Multi-Page A4 · Border Every Page · Header Page 1 Only
+   - No "Sr. No" column in the printed tests table
+   - Signature + Note pinned to the BOTTOM-RIGHT of the LAST page
+     (never repeated per page, never floating right under the table)
    ============================================================ */
 const PRINT_HEADER_IMG = "https://lh3.googleusercontent.com/d/1_Kj02FqqepLeVo2Tbz35WfK0U7iyFhdi";
 const PRINT_SIGN_IMG   = "https://lh3.googleusercontent.com/d/1BUYx1u9-ng-9Ook2S7tCcr0iq0z49ADg";
@@ -3252,16 +3392,17 @@ function printCurrentReport() {
   }
 
   const tests = (item.tests || []).filter(t => t.test || t.result || t.range);
+
+  /* ── Tests rows: NO Sr. No column (3 columns only) ── */
   const testsHtml = tests.length
-    ? tests.map((t, idx) => `
+    ? tests.map(t => `
         <tr>
-          <td class="col-sr">${idx + 1}</td>
           <td class="col-test">${escapeHtml(t.test || '—')}</td>
           <td class="col-result">${escapeHtml(t.result || '—')}</td>
           <td class="col-range">${escapeHtml(t.range || '—')}</td>
         </tr>
       `).join('')
-    : `<tr><td colspan="4" class="print-empty">No tests recorded.</td></tr>`;
+    : `<tr><td colspan="3" class="print-empty">No tests recorded.</td></tr>`;
 
   const printHtml = `
     <!DOCTYPE html>
@@ -3282,7 +3423,7 @@ function printCurrentReport() {
         * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         @page {
           size: A4;
-          margin: 4mm 4mm 4mm 4mm;   /* small margin so frame draws inside printable area */
+          margin: 4mm 4mm 4mm 4mm;
         }
         html, body {
           margin: 0; padding: 0;
@@ -3346,7 +3487,12 @@ function printCurrentReport() {
         .content {
           position: relative;
           z-index: 3;
-          padding: 6mm 8mm 8mm 8mm;   /* inside the page-frame borders */
+          padding: 6mm 8mm 8mm 8mm;
+          /* Flex column so the footer block can be pushed to the
+             bottom of the last page using margin-top:auto */
+          display: flex;
+          flex-direction: column;
+          min-height: 277mm;   /* A4 printable height minus padding ≈ 277mm */
         }
 
         /* ── HEADER IMAGE (normal flow → page 1 only) ── */
@@ -3357,6 +3503,7 @@ function printCurrentReport() {
           box-shadow: 0 2px 0 rgba(201,154,46,0.6);
           line-height: 0;
           background: #fff;
+          flex: 0 0 auto;
         }
         .print-header img {
           width: 100%;
@@ -3375,6 +3522,8 @@ function printCurrentReport() {
           overflow: hidden;
           background: transparent;
           page-break-inside: avoid;
+          break-inside: avoid;
+          flex: 0 0 auto;
         }
         .patient-block td {
           padding: 7px 11px;
@@ -3408,15 +3557,16 @@ function printCurrentReport() {
           padding-bottom: 5px; margin: 0 0 8px; display: inline-block;
         }
 
-        /* ── TESTS TABLE (transparent → watermark visible) ── */
+        /* ── TESTS TABLE (3 columns — NO Sr. No) ── */
+        .tests-wrap { flex: 0 0 auto; }
         .print-tests {
           width: 100%;
           border-collapse: collapse;
           font-size: 12.5px;
-          margin-bottom: 6mm;
+          margin-bottom: 0;
           background: transparent;
         }
-        .print-tests thead { display: table-header-group; } /* repeat header on page 2 */
+        .print-tests thead { display: table-header-group; } /* repeat header on page 2+ */
         .print-tests thead th {
           background: rgba(13, 43, 107, 0.92);
           color: #fff; text-align: left;
@@ -3424,7 +3574,6 @@ function printCurrentReport() {
           text-transform: uppercase; letter-spacing: .8px;
           border: 1px solid var(--navy);
         }
-        .print-tests thead th:first-child { width: 48px; text-align: center; }
         .print-tests tbody td {
           padding: 7px 11px;
           border: 1px solid var(--line);
@@ -3435,22 +3584,35 @@ function printCurrentReport() {
         .print-tests tbody tr:nth-child(even) td {
           background: rgba(245, 248, 255, 0.25);
         }
-        .print-tests tbody tr { page-break-inside: avoid; }
+        .print-tests tbody tr { page-break-inside: avoid; break-inside: avoid; }
 
-        .print-tests td.col-sr { text-align: center; font-weight: 800; color: var(--red); }
-        .print-tests td.col-test { font-weight: 700; color: var(--ink); }
+        .print-tests td.col-test { font-weight: 700; color: var(--ink); width: 40%; }
         .print-tests td.col-result {
           font-weight: 800; color: var(--navy-2);
           font-family: 'Consolas', 'Monaco', monospace;
+          width: 25%;
         }
-        .print-tests td.col-range { color: var(--muted); }
+        .print-tests td.col-range { color: var(--muted); width: 35%; }
         .print-empty { text-align: center; color: #888; font-style: italic; padding: 18px; }
 
-        /* ── SIGNATURE (normal flow → end of last page) ── */
-        .signature-row {
-          display: flex; justify-content: flex-end;
-          margin-top: 8mm; padding-top: 4mm;
+        /* ── FOOTER BLOCK: Signature + Note, pinned to BOTTOM-RIGHT
+             of the LAST page. margin-top:auto in a flex column
+             pushes it down to the bottom of the remaining space
+             on the last page. break-inside:avoid keeps it whole. */
+        .print-footer {
+          margin-top: auto;                 /* push to bottom of last page */
+          padding-top: 6mm;
           page-break-inside: avoid;
+          break-inside: avoid;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;            /* right-align signature */
+          gap: 4mm;
+        }
+        .signature-row {
+          display: flex;
+          justify-content: flex-end;
+          width: 100%;
         }
         .signature-box { text-align: center; width: 230px; }
         .signature-box img {
@@ -3466,12 +3628,12 @@ function printCurrentReport() {
         }
 
         .medico-note {
-          margin-top: 4mm; padding-top: 3mm;
+          width: 100%;
+          padding-top: 3mm;
           border-top: 1px dashed var(--line);
           text-align: center;
           font-size: 11.5px; font-weight: 800;
           color: var(--red); letter-spacing: .3px;
-          page-break-inside: avoid;
         }
       </style>
     </head>
@@ -3508,7 +3670,7 @@ function printCurrentReport() {
         <img src="${PRINT_WATERMARK}" alt="">
       </div>
 
-      <!-- NORMAL-FLOW content (paginates naturally) -->
+      <!-- NORMAL-FLOW content (paginates naturally, flex column) -->
       <div class="content">
 
         <!-- Header — appears on page 1 only -->
@@ -3557,12 +3719,11 @@ function printCurrentReport() {
         </table>
 
         <!-- Tests -->
-        <div>
+        <div class="tests-wrap">
           <h2 class="section-title">Investigation Results</h2>
           <table class="print-tests">
             <thead>
               <tr>
-                <th>Sr. No</th>
                 <th>Test</th>
                 <th>Result</th>
                 <th>Normal Range</th>
@@ -3574,17 +3735,17 @@ function printCurrentReport() {
           </table>
         </div>
 
-        <!-- Signature -->
-        <div class="signature-row">
-          <div class="signature-box">
-            <img src="${PRINT_SIGN_IMG}" alt="Signature">
-            <div class="sig-line">Authorised Signatory</div>
+        <!-- Footer: signature + note pinned to bottom-right of LAST page -->
+        <div class="print-footer">
+          <div class="signature-row">
+            <div class="signature-box">
+              <img src="${PRINT_SIGN_IMG}" alt="Signature">
+              <div class="sig-line">Authorised Signatory</div>
+            </div>
           </div>
-        </div>
-
-        <!-- Red note -->
-        <div class="medico-note">
-          Note: This Report Medico-Legal Purpose, Please Co Relate with Clinic Purpose
+          <div class="medico-note">
+            Note: This Report Medico-Legal Purpose, Please Co Relate with Clinic Purpose
+          </div>
         </div>
 
       </div>
@@ -3658,7 +3819,6 @@ printBtn.addEventListener('click', () => {
   } catch (err) {
     showToast('Print failed: ' + err.message, 'error');
   } finally {
-    // Print dialog is synchronous-ish; release spinner shortly after
     setTimeout(() => setBtnLoading(printBtn, false), 1200);
   }
 });
